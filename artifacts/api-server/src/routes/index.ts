@@ -10,6 +10,7 @@ import notificationsRouter from "./notifications";
 import dashboardRouter from "./dashboard";
 import serviceProfessionalsRouter from "./service_professionals";
 import slotReservationsRouter from "./slot_reservations";
+import remindersRouter from "./reminders";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(notificationsRouter);
 router.use(dashboardRouter);
 router.use(serviceProfessionalsRouter);
 router.use(slotReservationsRouter);
+router.use(remindersRouter);
 
 export default router;

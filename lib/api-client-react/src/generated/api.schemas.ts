@@ -200,6 +200,7 @@ export const AppointmentWithDetailsStatus = {
   confirmed: "confirmed",
   completed: "completed",
   cancelled: "cancelled",
+  refused: "refused",
 } as const;
 
 export interface AppointmentWithDetails {
@@ -215,7 +216,12 @@ export interface AppointmentWithDetails {
   notes?: string | null;
   price: number;
   clientName: string;
+  /** @nullable */
+  clientPhone?: string | null;
+  /** @nullable */
+  clientEmail?: string | null;
   professionalName: string;
+  professionalSpecialties?: string[];
   serviceName: string;
   createdAt: string;
 }
@@ -237,6 +243,7 @@ export const UpdateAppointmentBodyStatus = {
   confirmed: "confirmed",
   completed: "completed",
   cancelled: "cancelled",
+  refused: "refused",
 } as const;
 
 export interface UpdateAppointmentBody {
@@ -244,6 +251,42 @@ export interface UpdateAppointmentBody {
   scheduledAt?: string;
   /** @nullable */
   notes?: string | null;
+}
+
+export interface ClientAppointmentHistory {
+  client: Client;
+  appointments: AppointmentWithDetails[];
+  totalAppointments: number;
+  totalSpent: number;
+  /** @nullable */
+  mostFrequentService?: string | null;
+  /** @nullable */
+  lastVisitAt?: string | null;
+}
+
+export interface Reminder {
+  id: string;
+  tenantId: string;
+  appointmentId: string;
+  scheduledFor: string;
+  sent: boolean;
+  createdAt: string;
+}
+
+export interface ReminderWithDetails {
+  id: string;
+  tenantId: string;
+  appointmentId: string;
+  scheduledFor: string;
+  sent: boolean;
+  createdAt: string;
+  clientName: string;
+  /** @nullable */
+  clientPhone?: string | null;
+  serviceName: string;
+  professionalName: string;
+  scheduledAt: string;
+  price: number;
 }
 
 export type NotificationType =
@@ -311,6 +354,8 @@ export type ListClientsParams = {
 
 export type ListAppointmentsParams = {
   date?: string;
+  dateFrom?: string;
+  dateTo?: string;
   professionalId?: string;
   status?: string;
 };

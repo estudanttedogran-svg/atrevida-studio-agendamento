@@ -6,7 +6,7 @@ import { clientsTable } from "./clients";
 import { professionalsTable } from "./professionals";
 import { servicesTable } from "./services";
 
-export const appointmentStatusEnum = pgEnum("appointment_status", ["pending", "confirmed", "completed", "cancelled"]);
+export const appointmentStatusEnum = pgEnum("appointment_status", ["pending", "confirmed", "completed", "cancelled", "refused"]);
 
 export const appointmentsTable = pgTable("appointments", {
   id: uuid("id").primaryKey().defaultRandom(),

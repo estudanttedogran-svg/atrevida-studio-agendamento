@@ -62,11 +62,20 @@ export const GetTodayAppointmentsResponseItem = zod.object({
   serviceId: zod.string(),
   scheduledAt: zod.string(),
   durationMinutes: zod.number(),
-  status: zod.enum(["pending", "confirmed", "completed", "cancelled"]),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "completed",
+    "cancelled",
+    "refused",
+  ]),
   notes: zod.string().nullish(),
   price: zod.number(),
   clientName: zod.string(),
+  clientPhone: zod.string().nullish(),
+  clientEmail: zod.string().nullish(),
   professionalName: zod.string(),
+  professionalSpecialties: zod.array(zod.string()).optional(),
   serviceName: zod.string(),
   createdAt: zod.string(),
 });
@@ -369,6 +378,8 @@ export const DeleteClientParams = zod.object({
 
 export const ListAppointmentsQueryParams = zod.object({
   date: zod.coerce.string().optional(),
+  dateFrom: zod.coerce.string().optional(),
+  dateTo: zod.coerce.string().optional(),
   professionalId: zod.coerce.string().optional(),
   status: zod.coerce.string().optional(),
 });
@@ -381,11 +392,20 @@ export const ListAppointmentsResponseItem = zod.object({
   serviceId: zod.string(),
   scheduledAt: zod.string(),
   durationMinutes: zod.number(),
-  status: zod.enum(["pending", "confirmed", "completed", "cancelled"]),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "completed",
+    "cancelled",
+    "refused",
+  ]),
   notes: zod.string().nullish(),
   price: zod.number(),
   clientName: zod.string(),
+  clientPhone: zod.string().nullish(),
+  clientEmail: zod.string().nullish(),
   professionalName: zod.string(),
+  professionalSpecialties: zod.array(zod.string()).optional(),
   serviceName: zod.string(),
   createdAt: zod.string(),
 });
@@ -411,11 +431,20 @@ export const GetAppointmentResponse = zod.object({
   serviceId: zod.string(),
   scheduledAt: zod.string(),
   durationMinutes: zod.number(),
-  status: zod.enum(["pending", "confirmed", "completed", "cancelled"]),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "completed",
+    "cancelled",
+    "refused",
+  ]),
   notes: zod.string().nullish(),
   price: zod.number(),
   clientName: zod.string(),
+  clientPhone: zod.string().nullish(),
+  clientEmail: zod.string().nullish(),
   professionalName: zod.string(),
+  professionalSpecialties: zod.array(zod.string()).optional(),
   serviceName: zod.string(),
   createdAt: zod.string(),
 });
@@ -426,7 +455,7 @@ export const UpdateAppointmentParams = zod.object({
 
 export const UpdateAppointmentBody = zod.object({
   status: zod
-    .enum(["pending", "confirmed", "completed", "cancelled"])
+    .enum(["pending", "confirmed", "completed", "cancelled", "refused"])
     .optional(),
   scheduledAt: zod.string().optional(),
   notes: zod.string().nullish(),
@@ -440,11 +469,20 @@ export const UpdateAppointmentResponse = zod.object({
   serviceId: zod.string(),
   scheduledAt: zod.string(),
   durationMinutes: zod.number(),
-  status: zod.enum(["pending", "confirmed", "completed", "cancelled"]),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "completed",
+    "cancelled",
+    "refused",
+  ]),
   notes: zod.string().nullish(),
   price: zod.number(),
   clientName: zod.string(),
+  clientPhone: zod.string().nullish(),
+  clientEmail: zod.string().nullish(),
   professionalName: zod.string(),
+  professionalSpecialties: zod.array(zod.string()).optional(),
   serviceName: zod.string(),
   createdAt: zod.string(),
 });
@@ -478,6 +516,99 @@ export const MarkNotificationReadResponse = zod.object({
   type: zod.enum(["appointment", "system", "reminder"]),
   read: zod.boolean(),
   createdAt: zod.string(),
+});
+
+/**
+ * @summary Get all appointments for a specific client
+ */
+export const GetClientAppointmentsParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const GetClientAppointmentsResponse = zod.object({
+  client: zod.object({
+    id: zod.string(),
+    tenantId: zod.string(),
+    name: zod.string(),
+    email: zod.string().nullish(),
+    phone: zod.string().nullish(),
+    notes: zod.string().nullish(),
+    totalVisits: zod.number(),
+    lastVisitAt: zod.string().nullish(),
+    createdAt: zod.string(),
+  }),
+  appointments: zod.array(
+    zod.object({
+      id: zod.string(),
+      tenantId: zod.string(),
+      clientId: zod.string(),
+      professionalId: zod.string(),
+      serviceId: zod.string(),
+      scheduledAt: zod.string(),
+      durationMinutes: zod.number(),
+      status: zod.enum([
+        "pending",
+        "confirmed",
+        "completed",
+        "cancelled",
+        "refused",
+      ]),
+      notes: zod.string().nullish(),
+      price: zod.number(),
+      clientName: zod.string(),
+      clientPhone: zod.string().nullish(),
+      clientEmail: zod.string().nullish(),
+      professionalName: zod.string(),
+      professionalSpecialties: zod.array(zod.string()).optional(),
+      serviceName: zod.string(),
+      createdAt: zod.string(),
+    }),
+  ),
+  totalAppointments: zod.number(),
+  totalSpent: zod.number(),
+  mostFrequentService: zod.string().nullish(),
+  lastVisitAt: zod.string().nullish(),
+});
+
+/**
+ * @summary List pending reminders (scheduled_for has passed, sent is false)
+ */
+export const ListRemindersResponseItem = zod.object({
+  id: zod.string(),
+  tenantId: zod.string(),
+  appointmentId: zod.string(),
+  scheduledFor: zod.string(),
+  sent: zod.boolean(),
+  createdAt: zod.string(),
+  clientName: zod.string(),
+  clientPhone: zod.string().nullish(),
+  serviceName: zod.string(),
+  professionalName: zod.string(),
+  scheduledAt: zod.string(),
+  price: zod.number(),
+});
+export const ListRemindersResponse = zod.array(ListRemindersResponseItem);
+
+/**
+ * @summary Mark a reminder as sent
+ */
+export const MarkReminderSentParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const MarkReminderSentResponse = zod.object({
+  id: zod.string(),
+  tenantId: zod.string(),
+  appointmentId: zod.string(),
+  scheduledFor: zod.string(),
+  sent: zod.boolean(),
+  createdAt: zod.string(),
+  clientName: zod.string(),
+  clientPhone: zod.string().nullish(),
+  serviceName: zod.string(),
+  professionalName: zod.string(),
+  scheduledAt: zod.string(),
+  price: zod.number(),
 });
 
 /**

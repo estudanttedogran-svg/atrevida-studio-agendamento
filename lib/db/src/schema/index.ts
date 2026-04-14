@@ -7,3 +7,4 @@ export * from "./appointments";
 export * from "./notifications";
 export * from "./service_professionals";
 export * from "./slot_reservations";
+export * from "./reminders";

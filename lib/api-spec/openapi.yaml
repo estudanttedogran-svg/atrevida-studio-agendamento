@@ -19,6 +19,7 @@ tags:
   - name: availability
   - name: service-professionals
   - name: slot-reservations
+  - name: reminders
 
 paths:
   /healthz:
@@ -442,6 +443,16 @@ paths:
           required: false
           schema:
             type: string
+        - name: dateFrom
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: dateTo
+          in: query
+          required: false
+          schema:
+            type: string
         - name: professionalId
           in: query
           required: false
@@ -561,6 +572,59 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Notification"
+
+  /clients/{id}/appointments:
+    get:
+      operationId: getClientAppointments
+      tags: [clients]
+      summary: Get all appointments for a specific client
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Client appointment history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientAppointmentHistory"
+
+  /reminders:
+    get:
+      operationId: listReminders
+      tags: [reminders]
+      summary: List pending reminders (scheduled_for has passed, sent is false)
+      responses:
+        "200":
+          description: List of due reminders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReminderWithDetails"
+
+  /reminders/{id}/sent:
+    patch:
+      operationId: markReminderSent
+      tags: [reminders]
+      summary: Mark a reminder as sent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated reminder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReminderWithDetails"
 
   /slot-reservations:
     post:
@@ -932,15 +996,23 @@ components:
           type: integer
         status:
           type: string
-          enum: [pending, confirmed, completed, cancelled]
+          enum: [pending, confirmed, completed, cancelled, refused]
         notes:
           type: ["string", "null"]
         price:
           type: number
         clientName:
           type: string
+        clientPhone:
+          type: ["string", "null"]
+        clientEmail:
+          type: ["string", "null"]
         professionalName:
           type: string
+        professionalSpecialties:
+          type: array
+          items:
+            type: string
         serviceName:
           type: string
         createdAt:
@@ -967,11 +1039,76 @@ components:
       properties:
         status:
           type: string
-          enum: [pending, confirmed, completed, cancelled]
+          enum: [pending, confirmed, completed, cancelled, refused]
         scheduledAt:
           type: string
         notes:
           type: ["string", "null"]
+
+    ClientAppointmentHistory:
+      type: object
+      properties:
+        client:
+          $ref: "#/components/schemas/Client"
+        appointments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AppointmentWithDetails"
+        totalAppointments:
+          type: integer
+        totalSpent:
+          type: number
+        mostFrequentService:
+          type: ["string", "null"]
+        lastVisitAt:
+          type: ["string", "null"]
+      required: [client, appointments, totalAppointments, totalSpent]
+
+    Reminder:
+      type: object
+      properties:
+        id:
+          type: string
+        tenantId:
+          type: string
+        appointmentId:
+          type: string
+        scheduledFor:
+          type: string
+        sent:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, tenantId, appointmentId, scheduledFor, sent, createdAt]
+
+    ReminderWithDetails:
+      type: object
+      properties:
+        id:
+          type: string
+        tenantId:
+          type: string
+        appointmentId:
+          type: string
+        scheduledFor:
+          type: string
+        sent:
+          type: boolean
+        createdAt:
+          type: string
+        clientName:
+          type: string
+        clientPhone:
+          type: ["string", "null"]
+        serviceName:
+          type: string
+        professionalName:
+          type: string
+        scheduledAt:
+          type: string
+        price:
+          type: number
+      required: [id, tenantId, appointmentId, scheduledFor, sent, createdAt, clientName, serviceName, professionalName, scheduledAt, price]
 
     Notification:
       type: object
