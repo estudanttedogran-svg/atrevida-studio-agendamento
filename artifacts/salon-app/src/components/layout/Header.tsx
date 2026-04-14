@@ -1,0 +1,69 @@
+import { Moon, Sun, Bell } from "lucide-react";
+import { useTheme } from "next-themes";
+import { Button } from "@/components/ui/button";
+import { Link, useLocation } from "wouter";
+import { useListNotifications } from "@workspace/api-client-react";
+import { useAuth } from "@/contexts/AuthContext";
+
+const navMap: Record<string, string> = {
+  "/dashboard": "Início",
+  "/notifications": "Notificações",
+  "/agenda": "Agenda",
+  "/clients": "Clientes",
+  "/professionals": "Profissionais",
+  "/services": "Serviços",
+  "/settings": "Configurações",
+};
+
+export function Header() {
+  const { theme, setTheme } = useTheme();
+  const [location] = useLocation();
+  const { session } = useAuth();
+  
+  const { data: notifications } = useListNotifications({ 
+    query: { 
+      enabled: !!session,
+      queryKey: ["notifications", "list"]
+    } 
+  });
+  
+  const unreadCount = notifications?.filter(n => !n.read).length || 0;
+  const currentTitle = navMap[location] || "Atrevida Studio C&R";
+
+  return (
+    <header className="h-16 border-b bg-card flex items-center justify-between px-6 sticky top-0 z-10">
+      <div className="flex items-center gap-4">
+        <h2 className="text-xl font-semibold text-[#2D5A3D] dark:text-[#7CB87A]">
+          {currentTitle}
+        </h2>
+        <span className="text-sm font-serif text-muted-foreground hidden md:inline-block italic opacity-50">
+          Atrevida Studio C&R
+        </span>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <Link href="/notifications">
+          <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground">
+            <Bell className="h-5 w-5" />
+            {unreadCount > 0 && (
+              <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#C9A84C] text-[10px] font-bold text-[#1A1A1A]">
+                {unreadCount}
+              </span>
+            )}
+          </Button>
+        </Link>
+        
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          className="text-muted-foreground hover:text-foreground"
+        >
+          <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+          <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+          <span className="sr-only">Toggle theme</span>
+        </Button>
+      </div>
+    </header>
+  );
+}
