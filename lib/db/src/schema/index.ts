@@ -5,3 +5,5 @@ export * from "./services";
 export * from "./clients";
 export * from "./appointments";
 export * from "./notifications";
+export * from "./service_professionals";
+export * from "./slot_reservations";

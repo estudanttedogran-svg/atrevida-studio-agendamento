@@ -61,11 +61,13 @@ Sistema de agendamento multi-tenant SaaS para salão de beleza. O primeiro tenan
 Tables (all with `tenant_id` foreign key):
 - `tenants` — tenant records
 - `admin_users` — admin user to tenant mapping (Supabase user ID)
-- `professionals` — salon staff
-- `services` — service catalog (with price, duration, category)
+- `professionals` — salon staff (with bio, whatsapp, working_days[], working_hours_start, working_hours_end, interval_minutes)
+- `services` — service catalog (with price, duration, category, interval_override_minutes)
 - `clients` — client directory
 - `appointments` — appointment bookings (with status: pending/confirmed/completed/cancelled)
 - `notifications` — in-app notifications
+- `service_professionals` — junction table linking services to professionals (with specific price/duration overrides)
+- `slot_reservations` — temporary slot holds during the booking flow (with status: pending/confirmed/expired)
 
 ## API Endpoints
 
@@ -75,10 +77,17 @@ All authenticated via `Authorization: Bearer <supabase_token>`:
 - `GET /api/dashboard/summary` — stats summary
 - `GET /api/dashboard/today-appointments` — today's schedule
 - CRUD `/api/professionals`
+- `GET /api/professionals/:id/available-slots?serviceId=&date=` — compute available slots for a professional on a given day
 - CRUD `/api/services`
 - CRUD `/api/clients`
 - CRUD `/api/appointments`
 - `GET /api/notifications` + `PATCH /api/notifications/:id/read`
+- `GET /api/service-professionals?serviceId=` — list professionals linked to a service
+- `POST /api/service-professionals` — link a professional to a service
+- `DELETE /api/service-professionals/:id` — unlink a professional from a service
+- `POST /api/slot-reservations` — create a slot hold
+- `PATCH /api/slot-reservations/:id/confirm` — confirm a slot reservation
+- `DELETE /api/slot-reservations/cleanup` — remove expired reservations
 
 ## Pages (Frontend)
 
@@ -119,4 +128,4 @@ Order: Início, Notificações, Agenda, Clientes, Profissionais, Serviços, Conf
 ## Build Blocks Progress
 
 - [x] Block 1: Base structure, authentication, multi-tenant architecture, sidebar, dark/light mode
-- [ ] Block 2: (pending next prompt)
+- [x] Block 2: Scheduling engine — availability system, service-professional linking, slot reservations. DB: added bio/working hours/day toggles to professionals, interval_override to services, service_professionals junction table, slot_reservations table. API: getAvailableSlots() utility, new routes. Frontend: rebuilt professionals.tsx (day toggles, bio, specialty tags, working hours) and services.tsx (service-professional panel).

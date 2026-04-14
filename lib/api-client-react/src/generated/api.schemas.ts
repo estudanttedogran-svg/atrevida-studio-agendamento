@@ -45,10 +45,18 @@ export interface Professional {
   email?: string | null;
   /** @nullable */
   phone?: string | null;
-  specialties?: string[];
-  active: boolean;
+  /** @nullable */
+  whatsapp?: string | null;
+  /** @nullable */
+  bio?: string | null;
+  specialties: string[];
   /** @nullable */
   avatarUrl?: string | null;
+  workingDays: string[];
+  workingHoursStart: string;
+  workingHoursEnd: string;
+  intervalMinutes: number;
+  active: boolean;
   createdAt: string;
 }
 
@@ -58,9 +66,17 @@ export interface CreateProfessionalBody {
   email?: string | null;
   /** @nullable */
   phone?: string | null;
+  /** @nullable */
+  whatsapp?: string | null;
+  /** @nullable */
+  bio?: string | null;
   specialties?: string[];
   /** @nullable */
   avatarUrl?: string | null;
+  workingDays?: string[];
+  workingHoursStart?: string;
+  workingHoursEnd?: string;
+  intervalMinutes?: number;
 }
 
 export interface UpdateProfessionalBody {
@@ -69,10 +85,18 @@ export interface UpdateProfessionalBody {
   email?: string | null;
   /** @nullable */
   phone?: string | null;
+  /** @nullable */
+  whatsapp?: string | null;
+  /** @nullable */
+  bio?: string | null;
   specialties?: string[];
-  active?: boolean;
   /** @nullable */
   avatarUrl?: string | null;
+  workingDays?: string[];
+  workingHoursStart?: string;
+  workingHoursEnd?: string;
+  intervalMinutes?: number;
+  active?: boolean;
 }
 
 export interface Service {
@@ -85,6 +109,8 @@ export interface Service {
   price: number;
   /** @nullable */
   category?: string | null;
+  /** @nullable */
+  intervalOverrideMinutes?: number | null;
   active: boolean;
   createdAt: string;
 }
@@ -97,6 +123,8 @@ export interface CreateServiceBody {
   price: number;
   /** @nullable */
   category?: string | null;
+  /** @nullable */
+  intervalOverrideMinutes?: number | null;
 }
 
 export interface UpdateServiceBody {
@@ -107,7 +135,25 @@ export interface UpdateServiceBody {
   price?: number;
   /** @nullable */
   category?: string | null;
+  /** @nullable */
+  intervalOverrideMinutes?: number | null;
   active?: boolean;
+}
+
+export interface ServiceProfessional {
+  id: string;
+  tenantId: string;
+  serviceId: string;
+  professionalId: string;
+  /** @nullable */
+  serviceName?: string | null;
+  /** @nullable */
+  professionalName?: string | null;
+}
+
+export interface CreateServiceProfessionalBody {
+  serviceId: string;
+  professionalId: string;
 }
 
 export interface Client {
@@ -218,6 +264,46 @@ export interface Notification {
   read: boolean;
   createdAt: string;
 }
+
+export interface AvailableSlotsResponse {
+  professionalId: string;
+  serviceId: string;
+  date: string;
+  slots: string[];
+}
+
+export interface SlotReservation {
+  id: string;
+  tenantId: string;
+  professionalId: string;
+  serviceId: string;
+  date: string;
+  startTime: string;
+  expiresAt: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface CreateSlotReservationBody {
+  professionalId: string;
+  serviceId: string;
+  date: string;
+  startTime: string;
+}
+
+export interface CleanupResult {
+  deleted: number;
+}
+
+export type GetProfessionalAvailableSlotsParams = {
+  serviceId: string;
+  date: string;
+};
+
+export type ListServiceProfessionalsParams = {
+  serviceId?: string;
+  professionalId?: string;
+};
 
 export type ListClientsParams = {
   search?: string;

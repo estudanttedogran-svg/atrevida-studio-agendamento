@@ -19,18 +19,26 @@ import type {
 import type {
   AppointmentWithDetails,
   AuthUser,
+  AvailableSlotsResponse,
+  CleanupResult,
   Client,
   CreateAppointmentBody,
   CreateClientBody,
   CreateProfessionalBody,
   CreateServiceBody,
+  CreateServiceProfessionalBody,
+  CreateSlotReservationBody,
   DashboardSummary,
+  GetProfessionalAvailableSlotsParams,
   HealthStatus,
   ListAppointmentsParams,
   ListClientsParams,
+  ListServiceProfessionalsParams,
   Notification,
   Professional,
   Service,
+  ServiceProfessional,
+  SlotReservation,
   Tenant,
   UpdateAppointmentBody,
   UpdateClientBody,
@@ -48,7 +56,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -208,7 +215,7 @@ export const getGetCurrentTenantQueryKey = () => {
 
 export const getGetCurrentTenantQueryOptions = <
   TData = Awaited<ReturnType<typeof getCurrentTenant>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(options?: {
   query?: UseQueryOptions<
     Awaited<ReturnType<typeof getCurrentTenant>>,
@@ -235,7 +242,7 @@ export const getGetCurrentTenantQueryOptions = <
 export type GetCurrentTenantQueryResult = NonNullable<
   Awaited<ReturnType<typeof getCurrentTenant>>
 >;
-export type GetCurrentTenantQueryError = ErrorType<void>;
+export type GetCurrentTenantQueryError = ErrorType<unknown>;
 
 /**
  * @summary Get the current tenant's information
@@ -243,7 +250,7 @@ export type GetCurrentTenantQueryError = ErrorType<void>;
 
 export function useGetCurrentTenant<
   TData = Awaited<ReturnType<typeof getCurrentTenant>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(options?: {
   query?: UseQueryOptions<
     Awaited<ReturnType<typeof getCurrentTenant>>,
@@ -262,7 +269,7 @@ export function useGetCurrentTenant<
 }
 
 /**
- * @summary Get dashboard summary stats for the tenant
+ * @summary Get dashboard summary stats
  */
 export const getGetDashboardSummaryUrl = () => {
   return `/api/dashboard/summary`;
@@ -283,7 +290,7 @@ export const getGetDashboardSummaryQueryKey = () => {
 
 export const getGetDashboardSummaryQueryOptions = <
   TData = Awaited<ReturnType<typeof getDashboardSummary>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(options?: {
   query?: UseQueryOptions<
     Awaited<ReturnType<typeof getDashboardSummary>>,
@@ -310,15 +317,15 @@ export const getGetDashboardSummaryQueryOptions = <
 export type GetDashboardSummaryQueryResult = NonNullable<
   Awaited<ReturnType<typeof getDashboardSummary>>
 >;
-export type GetDashboardSummaryQueryError = ErrorType<void>;
+export type GetDashboardSummaryQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get dashboard summary stats for the tenant
+ * @summary Get dashboard summary stats
  */
 
 export function useGetDashboardSummary<
   TData = Awaited<ReturnType<typeof getDashboardSummary>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(options?: {
   query?: UseQueryOptions<
     Awaited<ReturnType<typeof getDashboardSummary>>,
@@ -337,7 +344,7 @@ export function useGetDashboardSummary<
 }
 
 /**
- * @summary Get today's appointments for the tenant
+ * @summary Get today's appointments
  */
 export const getGetTodayAppointmentsUrl = () => {
   return `/api/dashboard/today-appointments`;
@@ -358,7 +365,7 @@ export const getGetTodayAppointmentsQueryKey = () => {
 
 export const getGetTodayAppointmentsQueryOptions = <
   TData = Awaited<ReturnType<typeof getTodayAppointments>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(options?: {
   query?: UseQueryOptions<
     Awaited<ReturnType<typeof getTodayAppointments>>,
@@ -385,15 +392,15 @@ export const getGetTodayAppointmentsQueryOptions = <
 export type GetTodayAppointmentsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getTodayAppointments>>
 >;
-export type GetTodayAppointmentsQueryError = ErrorType<void>;
+export type GetTodayAppointmentsQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get today's appointments for the tenant
+ * @summary Get today's appointments
  */
 
 export function useGetTodayAppointments<
   TData = Awaited<ReturnType<typeof getTodayAppointments>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(options?: {
   query?: UseQueryOptions<
     Awaited<ReturnType<typeof getTodayAppointments>>,
@@ -412,7 +419,7 @@ export function useGetTodayAppointments<
 }
 
 /**
- * @summary List all professionals for the tenant
+ * @summary List all professionals
  */
 export const getListProfessionalsUrl = () => {
   return `/api/professionals`;
@@ -463,7 +470,7 @@ export type ListProfessionalsQueryResult = NonNullable<
 export type ListProfessionalsQueryError = ErrorType<unknown>;
 
 /**
- * @summary List all professionals for the tenant
+ * @summary List all professionals
  */
 
 export function useListProfessionals<
@@ -572,9 +579,6 @@ export const useCreateProfessional = <
   return useMutation(getCreateProfessionalMutationOptions(options));
 };
 
-/**
- * @summary Get a professional by ID
- */
 export const getGetProfessionalUrl = (id: string) => {
   return `/api/professionals/${id}`;
 };
@@ -632,10 +636,6 @@ export type GetProfessionalQueryResult = NonNullable<
 >;
 export type GetProfessionalQueryError = ErrorType<void>;
 
-/**
- * @summary Get a professional by ID
- */
-
 export function useGetProfessional<
   TData = Awaited<ReturnType<typeof getProfessional>>,
   TError = ErrorType<void>,
@@ -659,9 +659,6 @@ export function useGetProfessional<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Update a professional
- */
 export const getUpdateProfessionalUrl = (id: string) => {
   return `/api/professionals/${id}`;
 };
@@ -723,9 +720,6 @@ export type UpdateProfessionalMutationResult = NonNullable<
 export type UpdateProfessionalMutationBody = BodyType<UpdateProfessionalBody>;
 export type UpdateProfessionalMutationError = ErrorType<unknown>;
 
-/**
- * @summary Update a professional
- */
 export const useUpdateProfessional = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -746,9 +740,6 @@ export const useUpdateProfessional = <
   return useMutation(getUpdateProfessionalMutationOptions(options));
 };
 
-/**
- * @summary Delete a professional
- */
 export const getDeleteProfessionalUrl = (id: string) => {
   return `/api/professionals/${id}`;
 };
@@ -807,9 +798,6 @@ export type DeleteProfessionalMutationResult = NonNullable<
 
 export type DeleteProfessionalMutationError = ErrorType<unknown>;
 
-/**
- * @summary Delete a professional
- */
 export const useDeleteProfessional = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -831,8 +819,126 @@ export const useDeleteProfessional = <
 };
 
 /**
- * @summary List all services for the tenant
+ * @summary Get available time slots for a professional
  */
+export const getGetProfessionalAvailableSlotsUrl = (
+  id: string,
+  params: GetProfessionalAvailableSlotsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/professionals/${id}/available-slots?${stringifiedParams}`
+    : `/api/professionals/${id}/available-slots`;
+};
+
+export const getProfessionalAvailableSlots = async (
+  id: string,
+  params: GetProfessionalAvailableSlotsParams,
+  options?: RequestInit,
+): Promise<AvailableSlotsResponse> => {
+  return customFetch<AvailableSlotsResponse>(
+    getGetProfessionalAvailableSlotsUrl(id, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetProfessionalAvailableSlotsQueryKey = (
+  id: string,
+  params?: GetProfessionalAvailableSlotsParams,
+) => {
+  return [
+    `/api/professionals/${id}/available-slots`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetProfessionalAvailableSlotsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProfessionalAvailableSlots>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  params: GetProfessionalAvailableSlotsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProfessionalAvailableSlots>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetProfessionalAvailableSlotsQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getProfessionalAvailableSlots>>
+  > = ({ signal }) =>
+    getProfessionalAvailableSlots(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProfessionalAvailableSlots>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProfessionalAvailableSlotsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProfessionalAvailableSlots>>
+>;
+export type GetProfessionalAvailableSlotsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get available time slots for a professional
+ */
+
+export function useGetProfessionalAvailableSlots<
+  TData = Awaited<ReturnType<typeof getProfessionalAvailableSlots>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  params: GetProfessionalAvailableSlotsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProfessionalAvailableSlots>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProfessionalAvailableSlotsQueryOptions(
+    id,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
 export const getListServicesUrl = () => {
   return `/api/services`;
 };
@@ -881,10 +987,6 @@ export type ListServicesQueryResult = NonNullable<
 >;
 export type ListServicesQueryError = ErrorType<unknown>;
 
-/**
- * @summary List all services for the tenant
- */
-
 export function useListServices<
   TData = Awaited<ReturnType<typeof listServices>>,
   TError = ErrorType<unknown>,
@@ -905,9 +1007,6 @@ export function useListServices<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Create a new service
- */
 export const getCreateServiceUrl = () => {
   return `/api/services`;
 };
@@ -968,9 +1067,6 @@ export type CreateServiceMutationResult = NonNullable<
 export type CreateServiceMutationBody = BodyType<CreateServiceBody>;
 export type CreateServiceMutationError = ErrorType<unknown>;
 
-/**
- * @summary Create a new service
- */
 export const useCreateService = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -991,9 +1087,6 @@ export const useCreateService = <
   return useMutation(getCreateServiceMutationOptions(options));
 };
 
-/**
- * @summary Get a service by ID
- */
 export const getGetServiceUrl = (id: string) => {
   return `/api/services/${id}`;
 };
@@ -1014,7 +1107,7 @@ export const getGetServiceQueryKey = (id: string) => {
 
 export const getGetServiceQueryOptions = <
   TData = Awaited<ReturnType<typeof getService>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(
   id: string,
   options?: {
@@ -1049,15 +1142,11 @@ export const getGetServiceQueryOptions = <
 export type GetServiceQueryResult = NonNullable<
   Awaited<ReturnType<typeof getService>>
 >;
-export type GetServiceQueryError = ErrorType<void>;
-
-/**
- * @summary Get a service by ID
- */
+export type GetServiceQueryError = ErrorType<unknown>;
 
 export function useGetService<
   TData = Awaited<ReturnType<typeof getService>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(
   id: string,
   options?: {
@@ -1078,9 +1167,6 @@ export function useGetService<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Update a service
- */
 export const getUpdateServiceUrl = (id: string) => {
   return `/api/services/${id}`;
 };
@@ -1142,9 +1228,6 @@ export type UpdateServiceMutationResult = NonNullable<
 export type UpdateServiceMutationBody = BodyType<UpdateServiceBody>;
 export type UpdateServiceMutationError = ErrorType<unknown>;
 
-/**
- * @summary Update a service
- */
 export const useUpdateService = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1165,9 +1248,6 @@ export const useUpdateService = <
   return useMutation(getUpdateServiceMutationOptions(options));
 };
 
-/**
- * @summary Delete a service
- */
 export const getDeleteServiceUrl = (id: string) => {
   return `/api/services/${id}`;
 };
@@ -1226,9 +1306,6 @@ export type DeleteServiceMutationResult = NonNullable<
 
 export type DeleteServiceMutationError = ErrorType<unknown>;
 
-/**
- * @summary Delete a service
- */
 export const useDeleteService = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1250,8 +1327,273 @@ export const useDeleteService = <
 };
 
 /**
- * @summary List all clients for the tenant
+ * @summary List service-professional relationships
  */
+export const getListServiceProfessionalsUrl = (
+  params?: ListServiceProfessionalsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/service-professionals?${stringifiedParams}`
+    : `/api/service-professionals`;
+};
+
+export const listServiceProfessionals = async (
+  params?: ListServiceProfessionalsParams,
+  options?: RequestInit,
+): Promise<ServiceProfessional[]> => {
+  return customFetch<ServiceProfessional[]>(
+    getListServiceProfessionalsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListServiceProfessionalsQueryKey = (
+  params?: ListServiceProfessionalsParams,
+) => {
+  return [`/api/service-professionals`, ...(params ? [params] : [])] as const;
+};
+
+export const getListServiceProfessionalsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listServiceProfessionals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListServiceProfessionalsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listServiceProfessionals>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListServiceProfessionalsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listServiceProfessionals>>
+  > = ({ signal }) =>
+    listServiceProfessionals(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listServiceProfessionals>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListServiceProfessionalsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listServiceProfessionals>>
+>;
+export type ListServiceProfessionalsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List service-professional relationships
+ */
+
+export function useListServiceProfessionals<
+  TData = Awaited<ReturnType<typeof listServiceProfessionals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListServiceProfessionalsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listServiceProfessionals>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListServiceProfessionalsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Link a service to a professional
+ */
+export const getCreateServiceProfessionalUrl = () => {
+  return `/api/service-professionals`;
+};
+
+export const createServiceProfessional = async (
+  createServiceProfessionalBody: CreateServiceProfessionalBody,
+  options?: RequestInit,
+): Promise<ServiceProfessional> => {
+  return customFetch<ServiceProfessional>(getCreateServiceProfessionalUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createServiceProfessionalBody),
+  });
+};
+
+export const getCreateServiceProfessionalMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createServiceProfessional>>,
+    TError,
+    { data: BodyType<CreateServiceProfessionalBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createServiceProfessional>>,
+  TError,
+  { data: BodyType<CreateServiceProfessionalBody> },
+  TContext
+> => {
+  const mutationKey = ["createServiceProfessional"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createServiceProfessional>>,
+    { data: BodyType<CreateServiceProfessionalBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createServiceProfessional(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateServiceProfessionalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createServiceProfessional>>
+>;
+export type CreateServiceProfessionalMutationBody =
+  BodyType<CreateServiceProfessionalBody>;
+export type CreateServiceProfessionalMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Link a service to a professional
+ */
+export const useCreateServiceProfessional = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createServiceProfessional>>,
+    TError,
+    { data: BodyType<CreateServiceProfessionalBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createServiceProfessional>>,
+  TError,
+  { data: BodyType<CreateServiceProfessionalBody> },
+  TContext
+> => {
+  return useMutation(getCreateServiceProfessionalMutationOptions(options));
+};
+
+export const getDeleteServiceProfessionalUrl = (id: string) => {
+  return `/api/service-professionals/${id}`;
+};
+
+export const deleteServiceProfessional = async (
+  id: string,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteServiceProfessionalUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteServiceProfessionalMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteServiceProfessional>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteServiceProfessional>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["deleteServiceProfessional"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteServiceProfessional>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteServiceProfessional(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteServiceProfessionalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteServiceProfessional>>
+>;
+
+export type DeleteServiceProfessionalMutationError = ErrorType<unknown>;
+
+export const useDeleteServiceProfessional = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteServiceProfessional>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteServiceProfessional>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDeleteServiceProfessionalMutationOptions(options));
+};
+
 export const getListClientsUrl = (params?: ListClientsParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1316,10 +1658,6 @@ export type ListClientsQueryResult = NonNullable<
 >;
 export type ListClientsQueryError = ErrorType<unknown>;
 
-/**
- * @summary List all clients for the tenant
- */
-
 export function useListClients<
   TData = Awaited<ReturnType<typeof listClients>>,
   TError = ErrorType<unknown>,
@@ -1343,9 +1681,6 @@ export function useListClients<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Create a new client
- */
 export const getCreateClientUrl = () => {
   return `/api/clients`;
 };
@@ -1406,9 +1741,6 @@ export type CreateClientMutationResult = NonNullable<
 export type CreateClientMutationBody = BodyType<CreateClientBody>;
 export type CreateClientMutationError = ErrorType<unknown>;
 
-/**
- * @summary Create a new client
- */
 export const useCreateClient = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1429,9 +1761,6 @@ export const useCreateClient = <
   return useMutation(getCreateClientMutationOptions(options));
 };
 
-/**
- * @summary Get a client by ID
- */
 export const getGetClientUrl = (id: string) => {
   return `/api/clients/${id}`;
 };
@@ -1452,7 +1781,7 @@ export const getGetClientQueryKey = (id: string) => {
 
 export const getGetClientQueryOptions = <
   TData = Awaited<ReturnType<typeof getClient>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(
   id: string,
   options?: {
@@ -1485,15 +1814,11 @@ export const getGetClientQueryOptions = <
 export type GetClientQueryResult = NonNullable<
   Awaited<ReturnType<typeof getClient>>
 >;
-export type GetClientQueryError = ErrorType<void>;
-
-/**
- * @summary Get a client by ID
- */
+export type GetClientQueryError = ErrorType<unknown>;
 
 export function useGetClient<
   TData = Awaited<ReturnType<typeof getClient>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(
   id: string,
   options?: {
@@ -1514,9 +1839,6 @@ export function useGetClient<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Update a client
- */
 export const getUpdateClientUrl = (id: string) => {
   return `/api/clients/${id}`;
 };
@@ -1578,9 +1900,6 @@ export type UpdateClientMutationResult = NonNullable<
 export type UpdateClientMutationBody = BodyType<UpdateClientBody>;
 export type UpdateClientMutationError = ErrorType<unknown>;
 
-/**
- * @summary Update a client
- */
 export const useUpdateClient = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1601,9 +1920,6 @@ export const useUpdateClient = <
   return useMutation(getUpdateClientMutationOptions(options));
 };
 
-/**
- * @summary Delete a client
- */
 export const getDeleteClientUrl = (id: string) => {
   return `/api/clients/${id}`;
 };
@@ -1662,9 +1978,6 @@ export type DeleteClientMutationResult = NonNullable<
 
 export type DeleteClientMutationError = ErrorType<unknown>;
 
-/**
- * @summary Delete a client
- */
 export const useDeleteClient = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1685,9 +1998,6 @@ export const useDeleteClient = <
   return useMutation(getDeleteClientMutationOptions(options));
 };
 
-/**
- * @summary List appointments for the tenant
- */
 export const getListAppointmentsUrl = (params?: ListAppointmentsParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1755,10 +2065,6 @@ export type ListAppointmentsQueryResult = NonNullable<
 >;
 export type ListAppointmentsQueryError = ErrorType<unknown>;
 
-/**
- * @summary List appointments for the tenant
- */
-
 export function useListAppointments<
   TData = Awaited<ReturnType<typeof listAppointments>>,
   TError = ErrorType<unknown>,
@@ -1782,9 +2088,6 @@ export function useListAppointments<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Create a new appointment
- */
 export const getCreateAppointmentUrl = () => {
   return `/api/appointments`;
 };
@@ -1845,9 +2148,6 @@ export type CreateAppointmentMutationResult = NonNullable<
 export type CreateAppointmentMutationBody = BodyType<CreateAppointmentBody>;
 export type CreateAppointmentMutationError = ErrorType<unknown>;
 
-/**
- * @summary Create a new appointment
- */
 export const useCreateAppointment = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1868,9 +2168,6 @@ export const useCreateAppointment = <
   return useMutation(getCreateAppointmentMutationOptions(options));
 };
 
-/**
- * @summary Get an appointment by ID
- */
 export const getGetAppointmentUrl = (id: string) => {
   return `/api/appointments/${id}`;
 };
@@ -1891,7 +2188,7 @@ export const getGetAppointmentQueryKey = (id: string) => {
 
 export const getGetAppointmentQueryOptions = <
   TData = Awaited<ReturnType<typeof getAppointment>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(
   id: string,
   options?: {
@@ -1926,15 +2223,11 @@ export const getGetAppointmentQueryOptions = <
 export type GetAppointmentQueryResult = NonNullable<
   Awaited<ReturnType<typeof getAppointment>>
 >;
-export type GetAppointmentQueryError = ErrorType<void>;
-
-/**
- * @summary Get an appointment by ID
- */
+export type GetAppointmentQueryError = ErrorType<unknown>;
 
 export function useGetAppointment<
   TData = Awaited<ReturnType<typeof getAppointment>>,
-  TError = ErrorType<void>,
+  TError = ErrorType<unknown>,
 >(
   id: string,
   options?: {
@@ -1955,9 +2248,6 @@ export function useGetAppointment<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Update an appointment
- */
 export const getUpdateAppointmentUrl = (id: string) => {
   return `/api/appointments/${id}`;
 };
@@ -2019,9 +2309,6 @@ export type UpdateAppointmentMutationResult = NonNullable<
 export type UpdateAppointmentMutationBody = BodyType<UpdateAppointmentBody>;
 export type UpdateAppointmentMutationError = ErrorType<unknown>;
 
-/**
- * @summary Update an appointment
- */
 export const useUpdateAppointment = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -2042,9 +2329,6 @@ export const useUpdateAppointment = <
   return useMutation(getUpdateAppointmentMutationOptions(options));
 };
 
-/**
- * @summary Delete an appointment
- */
 export const getDeleteAppointmentUrl = (id: string) => {
   return `/api/appointments/${id}`;
 };
@@ -2103,9 +2387,6 @@ export type DeleteAppointmentMutationResult = NonNullable<
 
 export type DeleteAppointmentMutationError = ErrorType<unknown>;
 
-/**
- * @summary Delete an appointment
- */
 export const useDeleteAppointment = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -2126,9 +2407,6 @@ export const useDeleteAppointment = <
   return useMutation(getDeleteAppointmentMutationOptions(options));
 };
 
-/**
- * @summary List notifications for the tenant
- */
 export const getListNotificationsUrl = () => {
   return `/api/notifications`;
 };
@@ -2177,10 +2455,6 @@ export type ListNotificationsQueryResult = NonNullable<
 >;
 export type ListNotificationsQueryError = ErrorType<unknown>;
 
-/**
- * @summary List notifications for the tenant
- */
-
 export function useListNotifications<
   TData = Awaited<ReturnType<typeof listNotifications>>,
   TError = ErrorType<unknown>,
@@ -2201,9 +2475,6 @@ export function useListNotifications<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Mark a notification as read
- */
 export const getMarkNotificationReadUrl = (id: string) => {
   return `/api/notifications/${id}/read`;
 };
@@ -2262,9 +2533,6 @@ export type MarkNotificationReadMutationResult = NonNullable<
 
 export type MarkNotificationReadMutationError = ErrorType<unknown>;
 
-/**
- * @summary Mark a notification as read
- */
 export const useMarkNotificationRead = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -2283,4 +2551,256 @@ export const useMarkNotificationRead = <
   TContext
 > => {
   return useMutation(getMarkNotificationReadMutationOptions(options));
+};
+
+/**
+ * @summary Create a temporary slot reservation (10 minutes)
+ */
+export const getCreateSlotReservationUrl = () => {
+  return `/api/slot-reservations`;
+};
+
+export const createSlotReservation = async (
+  createSlotReservationBody: CreateSlotReservationBody,
+  options?: RequestInit,
+): Promise<SlotReservation> => {
+  return customFetch<SlotReservation>(getCreateSlotReservationUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createSlotReservationBody),
+  });
+};
+
+export const getCreateSlotReservationMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSlotReservation>>,
+    TError,
+    { data: BodyType<CreateSlotReservationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createSlotReservation>>,
+  TError,
+  { data: BodyType<CreateSlotReservationBody> },
+  TContext
+> => {
+  const mutationKey = ["createSlotReservation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createSlotReservation>>,
+    { data: BodyType<CreateSlotReservationBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createSlotReservation(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateSlotReservationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createSlotReservation>>
+>;
+export type CreateSlotReservationMutationBody =
+  BodyType<CreateSlotReservationBody>;
+export type CreateSlotReservationMutationError = ErrorType<void>;
+
+/**
+ * @summary Create a temporary slot reservation (10 minutes)
+ */
+export const useCreateSlotReservation = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSlotReservation>>,
+    TError,
+    { data: BodyType<CreateSlotReservationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createSlotReservation>>,
+  TError,
+  { data: BodyType<CreateSlotReservationBody> },
+  TContext
+> => {
+  return useMutation(getCreateSlotReservationMutationOptions(options));
+};
+
+/**
+ * @summary Confirm a slot reservation after booking is completed
+ */
+export const getConfirmSlotReservationUrl = (id: string) => {
+  return `/api/slot-reservations/${id}/confirm`;
+};
+
+export const confirmSlotReservation = async (
+  id: string,
+  options?: RequestInit,
+): Promise<SlotReservation> => {
+  return customFetch<SlotReservation>(getConfirmSlotReservationUrl(id), {
+    ...options,
+    method: "PATCH",
+  });
+};
+
+export const getConfirmSlotReservationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof confirmSlotReservation>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof confirmSlotReservation>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["confirmSlotReservation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof confirmSlotReservation>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return confirmSlotReservation(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ConfirmSlotReservationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof confirmSlotReservation>>
+>;
+
+export type ConfirmSlotReservationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Confirm a slot reservation after booking is completed
+ */
+export const useConfirmSlotReservation = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof confirmSlotReservation>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof confirmSlotReservation>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getConfirmSlotReservationMutationOptions(options));
+};
+
+/**
+ * @summary Release all expired pending reservations
+ */
+export const getCleanupExpiredReservationsUrl = () => {
+  return `/api/slot-reservations/cleanup`;
+};
+
+export const cleanupExpiredReservations = async (
+  options?: RequestInit,
+): Promise<CleanupResult> => {
+  return customFetch<CleanupResult>(getCleanupExpiredReservationsUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getCleanupExpiredReservationsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof cleanupExpiredReservations>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof cleanupExpiredReservations>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["cleanupExpiredReservations"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof cleanupExpiredReservations>>,
+    void
+  > = () => {
+    return cleanupExpiredReservations(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CleanupExpiredReservationsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof cleanupExpiredReservations>>
+>;
+
+export type CleanupExpiredReservationsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Release all expired pending reservations
+ */
+export const useCleanupExpiredReservations = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof cleanupExpiredReservations>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof cleanupExpiredReservations>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getCleanupExpiredReservationsMutationOptions(options));
 };

@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: Atrevida Studio C&R - Salon Management API
@@ -9,23 +8,17 @@ servers:
     description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: auth
-    description: Authentication operations
   - name: tenants
-    description: Tenant management
   - name: professionals
-    description: Professional staff management
   - name: services
-    description: Service catalog management
   - name: clients
-    description: Client management
   - name: appointments
-    description: Appointment scheduling
   - name: notifications
-    description: Notification management
   - name: dashboard
-    description: Dashboard summary data
+  - name: availability
+  - name: service-professionals
+  - name: slot-reservations
 
 paths:
   /healthz:
@@ -33,7 +26,6 @@ paths:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -69,14 +61,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Tenant"
-        "401":
-          description: Unauthorized
 
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
       tags: [dashboard]
-      summary: Get dashboard summary stats for the tenant
+      summary: Get dashboard summary stats
       responses:
         "200":
           description: Dashboard summary
@@ -84,14 +74,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DashboardSummary"
-        "401":
-          description: Unauthorized
 
   /dashboard/today-appointments:
     get:
       operationId: getTodayAppointments
       tags: [dashboard]
-      summary: Get today's appointments for the tenant
+      summary: Get today's appointments
       responses:
         "200":
           description: List of today's appointments
@@ -101,14 +89,12 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/AppointmentWithDetails"
-        "401":
-          description: Unauthorized
 
   /professionals:
     get:
       operationId: listProfessionals
       tags: [professionals]
-      summary: List all professionals for the tenant
+      summary: List all professionals
       responses:
         "200":
           description: List of professionals
@@ -140,7 +126,6 @@ paths:
     get:
       operationId: getProfessional
       tags: [professionals]
-      summary: Get a professional by ID
       parameters:
         - name: id
           in: path
@@ -159,7 +144,6 @@ paths:
     patch:
       operationId: updateProfessional
       tags: [professionals]
-      summary: Update a professional
       parameters:
         - name: id
           in: path
@@ -182,7 +166,6 @@ paths:
     delete:
       operationId: deleteProfessional
       tags: [professionals]
-      summary: Delete a professional
       parameters:
         - name: id
           in: path
@@ -193,11 +176,39 @@ paths:
         "204":
           description: Deleted
 
+  /professionals/{id}/available-slots:
+    get:
+      operationId: getProfessionalAvailableSlots
+      tags: [availability]
+      summary: Get available time slots for a professional
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: serviceId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Available slots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailableSlotsResponse"
+
   /services:
     get:
       operationId: listServices
       tags: [services]
-      summary: List all services for the tenant
       responses:
         "200":
           description: List of services
@@ -210,7 +221,6 @@ paths:
     post:
       operationId: createService
       tags: [services]
-      summary: Create a new service
       requestBody:
         required: true
         content:
@@ -229,7 +239,6 @@ paths:
     get:
       operationId: getService
       tags: [services]
-      summary: Get a service by ID
       parameters:
         - name: id
           in: path
@@ -243,12 +252,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Service"
-        "404":
-          description: Not found
     patch:
       operationId: updateService
       tags: [services]
-      summary: Update a service
       parameters:
         - name: id
           in: path
@@ -271,7 +277,63 @@ paths:
     delete:
       operationId: deleteService
       tags: [services]
-      summary: Delete a service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /service-professionals:
+    get:
+      operationId: listServiceProfessionals
+      tags: [service-professionals]
+      summary: List service-professional relationships
+      parameters:
+        - name: serviceId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: professionalId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of relationships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceProfessional"
+    post:
+      operationId: createServiceProfessional
+      tags: [service-professionals]
+      summary: Link a service to a professional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServiceProfessionalBody"
+      responses:
+        "201":
+          description: Created relationship
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceProfessional"
+
+  /service-professionals/{id}:
+    delete:
+      operationId: deleteServiceProfessional
+      tags: [service-professionals]
       parameters:
         - name: id
           in: path
@@ -286,7 +348,6 @@ paths:
     get:
       operationId: listClients
       tags: [clients]
-      summary: List all clients for the tenant
       parameters:
         - name: search
           in: query
@@ -305,7 +366,6 @@ paths:
     post:
       operationId: createClient
       tags: [clients]
-      summary: Create a new client
       requestBody:
         required: true
         content:
@@ -324,7 +384,6 @@ paths:
     get:
       operationId: getClient
       tags: [clients]
-      summary: Get a client by ID
       parameters:
         - name: id
           in: path
@@ -338,12 +397,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Client"
-        "404":
-          description: Not found
     patch:
       operationId: updateClient
       tags: [clients]
-      summary: Update a client
       parameters:
         - name: id
           in: path
@@ -366,7 +422,6 @@ paths:
     delete:
       operationId: deleteClient
       tags: [clients]
-      summary: Delete a client
       parameters:
         - name: id
           in: path
@@ -381,7 +436,6 @@ paths:
     get:
       operationId: listAppointments
       tags: [appointments]
-      summary: List appointments for the tenant
       parameters:
         - name: date
           in: query
@@ -410,7 +464,6 @@ paths:
     post:
       operationId: createAppointment
       tags: [appointments]
-      summary: Create a new appointment
       requestBody:
         required: true
         content:
@@ -429,7 +482,6 @@ paths:
     get:
       operationId: getAppointment
       tags: [appointments]
-      summary: Get an appointment by ID
       parameters:
         - name: id
           in: path
@@ -443,12 +495,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AppointmentWithDetails"
-        "404":
-          description: Not found
     patch:
       operationId: updateAppointment
       tags: [appointments]
-      summary: Update an appointment
       parameters:
         - name: id
           in: path
@@ -471,7 +520,6 @@ paths:
     delete:
       operationId: deleteAppointment
       tags: [appointments]
-      summary: Delete an appointment
       parameters:
         - name: id
           in: path
@@ -486,7 +534,6 @@ paths:
     get:
       operationId: listNotifications
       tags: [notifications]
-      summary: List notifications for the tenant
       responses:
         "200":
           description: List of notifications
@@ -501,7 +548,6 @@ paths:
     patch:
       operationId: markNotificationRead
       tags: [notifications]
-      summary: Mark a notification as read
       parameters:
         - name: id
           in: path
@@ -516,6 +562,59 @@ paths:
               schema:
                 $ref: "#/components/schemas/Notification"
 
+  /slot-reservations:
+    post:
+      operationId: createSlotReservation
+      tags: [slot-reservations]
+      summary: Create a temporary slot reservation (10 minutes)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSlotReservationBody"
+      responses:
+        "201":
+          description: Created reservation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlotReservation"
+        "409":
+          description: Slot already reserved
+
+  /slot-reservations/{id}/confirm:
+    patch:
+      operationId: confirmSlotReservation
+      tags: [slot-reservations]
+      summary: Confirm a slot reservation after booking is completed
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Confirmed reservation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlotReservation"
+
+  /slot-reservations/cleanup:
+    post:
+      operationId: cleanupExpiredReservations
+      tags: [slot-reservations]
+      summary: Release all expired pending reservations
+      responses:
+        "200":
+          description: Cleanup result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CleanupResult"
+
 components:
   schemas:
     HealthStatus:
@@ -523,8 +622,7 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     AuthUser:
       type: object
@@ -539,12 +637,7 @@ components:
           type: string
         tenantSlug:
           type: string
-      required:
-        - id
-        - email
-        - tenantId
-        - tenantName
-        - tenantSlug
+      required: [id, email, tenantId, tenantName, tenantSlug]
 
     Tenant:
       type: object
@@ -561,13 +654,7 @@ components:
           type: string
         createdAt:
           type: string
-      required:
-        - id
-        - name
-        - slug
-        - active
-        - whatsappContact
-        - createdAt
+      required: [id, name, slug, active, whatsappContact, createdAt]
 
     DashboardSummary:
       type: object
@@ -588,15 +675,7 @@ components:
           type: number
         revenueThisMonth:
           type: number
-      required:
-        - totalAppointmentsToday
-        - totalClientsCount
-        - totalProfessionalsCount
-        - totalServicesCount
-        - appointmentsThisWeek
-        - pendingNotificationsCount
-        - revenueToday
-        - revenueThisMonth
+      required: [totalAppointmentsToday, totalClientsCount, totalProfessionalsCount, totalServicesCount, appointmentsThisWeek, pendingNotificationsCount, revenueToday, revenueThisMonth]
 
     Professional:
       type: object
@@ -611,22 +690,31 @@ components:
           type: ["string", "null"]
         phone:
           type: ["string", "null"]
+        whatsapp:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
         specialties:
           type: array
           items:
             type: string
-        active:
-          type: boolean
         avatarUrl:
           type: ["string", "null"]
+        workingDays:
+          type: array
+          items:
+            type: string
+        workingHoursStart:
+          type: string
+        workingHoursEnd:
+          type: string
+        intervalMinutes:
+          type: integer
+        active:
+          type: boolean
         createdAt:
           type: string
-      required:
-        - id
-        - tenantId
-        - name
-        - active
-        - createdAt
+      required: [id, tenantId, name, active, specialties, workingDays, workingHoursStart, workingHoursEnd, intervalMinutes, createdAt]
 
     CreateProfessionalBody:
       type: object
@@ -637,14 +725,27 @@ components:
           type: ["string", "null"]
         phone:
           type: ["string", "null"]
+        whatsapp:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
         specialties:
           type: array
           items:
             type: string
         avatarUrl:
           type: ["string", "null"]
-      required:
-        - name
+        workingDays:
+          type: array
+          items:
+            type: string
+        workingHoursStart:
+          type: string
+        workingHoursEnd:
+          type: string
+        intervalMinutes:
+          type: integer
+      required: [name]
 
     UpdateProfessionalBody:
       type: object
@@ -655,14 +756,28 @@ components:
           type: ["string", "null"]
         phone:
           type: ["string", "null"]
+        whatsapp:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
         specialties:
           type: array
           items:
             type: string
-        active:
-          type: boolean
         avatarUrl:
           type: ["string", "null"]
+        workingDays:
+          type: array
+          items:
+            type: string
+        workingHoursStart:
+          type: string
+        workingHoursEnd:
+          type: string
+        intervalMinutes:
+          type: integer
+        active:
+          type: boolean
 
     Service:
       type: object
@@ -681,18 +796,13 @@ components:
           type: number
         category:
           type: ["string", "null"]
+        intervalOverrideMinutes:
+          type: ["integer", "null"]
         active:
           type: boolean
         createdAt:
           type: string
-      required:
-        - id
-        - tenantId
-        - name
-        - durationMinutes
-        - price
-        - active
-        - createdAt
+      required: [id, tenantId, name, durationMinutes, price, active, createdAt]
 
     CreateServiceBody:
       type: object
@@ -707,10 +817,9 @@ components:
           type: number
         category:
           type: ["string", "null"]
-      required:
-        - name
-        - durationMinutes
-        - price
+        intervalOverrideMinutes:
+          type: ["integer", "null"]
+      required: [name, durationMinutes, price]
 
     UpdateServiceBody:
       type: object
@@ -725,8 +834,36 @@ components:
           type: number
         category:
           type: ["string", "null"]
+        intervalOverrideMinutes:
+          type: ["integer", "null"]
         active:
           type: boolean
+
+    ServiceProfessional:
+      type: object
+      properties:
+        id:
+          type: string
+        tenantId:
+          type: string
+        serviceId:
+          type: string
+        professionalId:
+          type: string
+        serviceName:
+          type: ["string", "null"]
+        professionalName:
+          type: ["string", "null"]
+      required: [id, tenantId, serviceId, professionalId]
+
+    CreateServiceProfessionalBody:
+      type: object
+      properties:
+        serviceId:
+          type: string
+        professionalId:
+          type: string
+      required: [serviceId, professionalId]
 
     Client:
       type: object
@@ -749,12 +886,7 @@ components:
           type: ["string", "null"]
         createdAt:
           type: string
-      required:
-        - id
-        - tenantId
-        - name
-        - totalVisits
-        - createdAt
+      required: [id, tenantId, name, totalVisits, createdAt]
 
     CreateClientBody:
       type: object
@@ -767,8 +899,7 @@ components:
           type: ["string", "null"]
         notes:
           type: ["string", "null"]
-      required:
-        - name
+      required: [name]
 
     UpdateClientBody:
       type: object
@@ -814,20 +945,7 @@ components:
           type: string
         createdAt:
           type: string
-      required:
-        - id
-        - tenantId
-        - clientId
-        - professionalId
-        - serviceId
-        - scheduledAt
-        - durationMinutes
-        - status
-        - price
-        - clientName
-        - professionalName
-        - serviceName
-        - createdAt
+      required: [id, tenantId, clientId, professionalId, serviceId, scheduledAt, durationMinutes, status, price, clientName, professionalName, serviceName, createdAt]
 
     CreateAppointmentBody:
       type: object
@@ -842,11 +960,7 @@ components:
           type: string
         notes:
           type: ["string", "null"]
-      required:
-        - clientId
-        - professionalId
-        - serviceId
-        - scheduledAt
+      required: [clientId, professionalId, serviceId, scheduledAt]
 
     UpdateAppointmentBody:
       type: object
@@ -877,11 +991,62 @@ components:
           type: boolean
         createdAt:
           type: string
-      required:
-        - id
-        - tenantId
-        - title
-        - message
-        - type
-        - read
-        - createdAt
+      required: [id, tenantId, title, message, type, read, createdAt]
+
+    AvailableSlotsResponse:
+      type: object
+      properties:
+        professionalId:
+          type: string
+        serviceId:
+          type: string
+        date:
+          type: string
+        slots:
+          type: array
+          items:
+            type: string
+      required: [professionalId, serviceId, date, slots]
+
+    SlotReservation:
+      type: object
+      properties:
+        id:
+          type: string
+        tenantId:
+          type: string
+        professionalId:
+          type: string
+        serviceId:
+          type: string
+        date:
+          type: string
+        startTime:
+          type: string
+        expiresAt:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+      required: [id, tenantId, professionalId, serviceId, date, startTime, expiresAt, status, createdAt]
+
+    CreateSlotReservationBody:
+      type: object
+      properties:
+        professionalId:
+          type: string
+        serviceId:
+          type: string
+        date:
+          type: string
+        startTime:
+          type: string
+      required: [professionalId, serviceId, date, startTime]
+
+    CleanupResult:
+      type: object
+      properties:
+        deleted:
+          type: integer
+      required: [deleted]

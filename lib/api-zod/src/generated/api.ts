@@ -8,7 +8,6 @@
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -39,7 +38,7 @@ export const GetCurrentTenantResponse = zod.object({
 });
 
 /**
- * @summary Get dashboard summary stats for the tenant
+ * @summary Get dashboard summary stats
  */
 export const GetDashboardSummaryResponse = zod.object({
   totalAppointmentsToday: zod.number(),
@@ -53,7 +52,7 @@ export const GetDashboardSummaryResponse = zod.object({
 });
 
 /**
- * @summary Get today's appointments for the tenant
+ * @summary Get today's appointments
  */
 export const GetTodayAppointmentsResponseItem = zod.object({
   id: zod.string(),
@@ -76,7 +75,7 @@ export const GetTodayAppointmentsResponse = zod.array(
 );
 
 /**
- * @summary List all professionals for the tenant
+ * @summary List all professionals
  */
 export const ListProfessionalsResponseItem = zod.object({
   id: zod.string(),
@@ -84,9 +83,15 @@ export const ListProfessionalsResponseItem = zod.object({
   name: zod.string(),
   email: zod.string().nullish(),
   phone: zod.string().nullish(),
-  specialties: zod.array(zod.string()).optional(),
-  active: zod.boolean(),
+  whatsapp: zod.string().nullish(),
+  bio: zod.string().nullish(),
+  specialties: zod.array(zod.string()),
   avatarUrl: zod.string().nullish(),
+  workingDays: zod.array(zod.string()),
+  workingHoursStart: zod.string(),
+  workingHoursEnd: zod.string(),
+  intervalMinutes: zod.number(),
+  active: zod.boolean(),
   createdAt: zod.string(),
 });
 export const ListProfessionalsResponse = zod.array(
@@ -100,13 +105,16 @@ export const CreateProfessionalBody = zod.object({
   name: zod.string(),
   email: zod.string().nullish(),
   phone: zod.string().nullish(),
+  whatsapp: zod.string().nullish(),
+  bio: zod.string().nullish(),
   specialties: zod.array(zod.string()).optional(),
   avatarUrl: zod.string().nullish(),
+  workingDays: zod.array(zod.string()).optional(),
+  workingHoursStart: zod.string().optional(),
+  workingHoursEnd: zod.string().optional(),
+  intervalMinutes: zod.number().optional(),
 });
 
-/**
- * @summary Get a professional by ID
- */
 export const GetProfessionalParams = zod.object({
   id: zod.coerce.string(),
 });
@@ -117,15 +125,18 @@ export const GetProfessionalResponse = zod.object({
   name: zod.string(),
   email: zod.string().nullish(),
   phone: zod.string().nullish(),
-  specialties: zod.array(zod.string()).optional(),
-  active: zod.boolean(),
+  whatsapp: zod.string().nullish(),
+  bio: zod.string().nullish(),
+  specialties: zod.array(zod.string()),
   avatarUrl: zod.string().nullish(),
+  workingDays: zod.array(zod.string()),
+  workingHoursStart: zod.string(),
+  workingHoursEnd: zod.string(),
+  intervalMinutes: zod.number(),
+  active: zod.boolean(),
   createdAt: zod.string(),
 });
 
-/**
- * @summary Update a professional
- */
 export const UpdateProfessionalParams = zod.object({
   id: zod.coerce.string(),
 });
@@ -134,9 +145,15 @@ export const UpdateProfessionalBody = zod.object({
   name: zod.string().optional(),
   email: zod.string().nullish(),
   phone: zod.string().nullish(),
+  whatsapp: zod.string().nullish(),
+  bio: zod.string().nullish(),
   specialties: zod.array(zod.string()).optional(),
-  active: zod.boolean().optional(),
   avatarUrl: zod.string().nullish(),
+  workingDays: zod.array(zod.string()).optional(),
+  workingHoursStart: zod.string().optional(),
+  workingHoursEnd: zod.string().optional(),
+  intervalMinutes: zod.number().optional(),
+  active: zod.boolean().optional(),
 });
 
 export const UpdateProfessionalResponse = zod.object({
@@ -145,22 +162,41 @@ export const UpdateProfessionalResponse = zod.object({
   name: zod.string(),
   email: zod.string().nullish(),
   phone: zod.string().nullish(),
-  specialties: zod.array(zod.string()).optional(),
-  active: zod.boolean(),
+  whatsapp: zod.string().nullish(),
+  bio: zod.string().nullish(),
+  specialties: zod.array(zod.string()),
   avatarUrl: zod.string().nullish(),
+  workingDays: zod.array(zod.string()),
+  workingHoursStart: zod.string(),
+  workingHoursEnd: zod.string(),
+  intervalMinutes: zod.number(),
+  active: zod.boolean(),
   createdAt: zod.string(),
 });
 
-/**
- * @summary Delete a professional
- */
 export const DeleteProfessionalParams = zod.object({
   id: zod.coerce.string(),
 });
 
 /**
- * @summary List all services for the tenant
+ * @summary Get available time slots for a professional
  */
+export const GetProfessionalAvailableSlotsParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const GetProfessionalAvailableSlotsQueryParams = zod.object({
+  serviceId: zod.coerce.string(),
+  date: zod.coerce.string(),
+});
+
+export const GetProfessionalAvailableSlotsResponse = zod.object({
+  professionalId: zod.string(),
+  serviceId: zod.string(),
+  date: zod.string(),
+  slots: zod.array(zod.string()),
+});
+
 export const ListServicesResponseItem = zod.object({
   id: zod.string(),
   tenantId: zod.string(),
@@ -169,25 +205,21 @@ export const ListServicesResponseItem = zod.object({
   durationMinutes: zod.number(),
   price: zod.number(),
   category: zod.string().nullish(),
+  intervalOverrideMinutes: zod.number().nullish(),
   active: zod.boolean(),
   createdAt: zod.string(),
 });
 export const ListServicesResponse = zod.array(ListServicesResponseItem);
 
-/**
- * @summary Create a new service
- */
 export const CreateServiceBody = zod.object({
   name: zod.string(),
   description: zod.string().nullish(),
   durationMinutes: zod.number(),
   price: zod.number(),
   category: zod.string().nullish(),
+  intervalOverrideMinutes: zod.number().nullish(),
 });
 
-/**
- * @summary Get a service by ID
- */
 export const GetServiceParams = zod.object({
   id: zod.coerce.string(),
 });
@@ -200,13 +232,11 @@ export const GetServiceResponse = zod.object({
   durationMinutes: zod.number(),
   price: zod.number(),
   category: zod.string().nullish(),
+  intervalOverrideMinutes: zod.number().nullish(),
   active: zod.boolean(),
   createdAt: zod.string(),
 });
 
-/**
- * @summary Update a service
- */
 export const UpdateServiceParams = zod.object({
   id: zod.coerce.string(),
 });
@@ -217,6 +247,7 @@ export const UpdateServiceBody = zod.object({
   durationMinutes: zod.number().optional(),
   price: zod.number().optional(),
   category: zod.string().nullish(),
+  intervalOverrideMinutes: zod.number().nullish(),
   active: zod.boolean().optional(),
 });
 
@@ -228,20 +259,47 @@ export const UpdateServiceResponse = zod.object({
   durationMinutes: zod.number(),
   price: zod.number(),
   category: zod.string().nullish(),
+  intervalOverrideMinutes: zod.number().nullish(),
   active: zod.boolean(),
   createdAt: zod.string(),
 });
 
-/**
- * @summary Delete a service
- */
 export const DeleteServiceParams = zod.object({
   id: zod.coerce.string(),
 });
 
 /**
- * @summary List all clients for the tenant
+ * @summary List service-professional relationships
  */
+export const ListServiceProfessionalsQueryParams = zod.object({
+  serviceId: zod.coerce.string().optional(),
+  professionalId: zod.coerce.string().optional(),
+});
+
+export const ListServiceProfessionalsResponseItem = zod.object({
+  id: zod.string(),
+  tenantId: zod.string(),
+  serviceId: zod.string(),
+  professionalId: zod.string(),
+  serviceName: zod.string().nullish(),
+  professionalName: zod.string().nullish(),
+});
+export const ListServiceProfessionalsResponse = zod.array(
+  ListServiceProfessionalsResponseItem,
+);
+
+/**
+ * @summary Link a service to a professional
+ */
+export const CreateServiceProfessionalBody = zod.object({
+  serviceId: zod.string(),
+  professionalId: zod.string(),
+});
+
+export const DeleteServiceProfessionalParams = zod.object({
+  id: zod.coerce.string(),
+});
+
 export const ListClientsQueryParams = zod.object({
   search: zod.coerce.string().optional(),
 });
@@ -259,9 +317,6 @@ export const ListClientsResponseItem = zod.object({
 });
 export const ListClientsResponse = zod.array(ListClientsResponseItem);
 
-/**
- * @summary Create a new client
- */
 export const CreateClientBody = zod.object({
   name: zod.string(),
   email: zod.string().nullish(),
@@ -269,9 +324,6 @@ export const CreateClientBody = zod.object({
   notes: zod.string().nullish(),
 });
 
-/**
- * @summary Get a client by ID
- */
 export const GetClientParams = zod.object({
   id: zod.coerce.string(),
 });
@@ -288,9 +340,6 @@ export const GetClientResponse = zod.object({
   createdAt: zod.string(),
 });
 
-/**
- * @summary Update a client
- */
 export const UpdateClientParams = zod.object({
   id: zod.coerce.string(),
 });
@@ -314,16 +363,10 @@ export const UpdateClientResponse = zod.object({
   createdAt: zod.string(),
 });
 
-/**
- * @summary Delete a client
- */
 export const DeleteClientParams = zod.object({
   id: zod.coerce.string(),
 });
 
-/**
- * @summary List appointments for the tenant
- */
 export const ListAppointmentsQueryParams = zod.object({
   date: zod.coerce.string().optional(),
   professionalId: zod.coerce.string().optional(),
@@ -348,9 +391,6 @@ export const ListAppointmentsResponseItem = zod.object({
 });
 export const ListAppointmentsResponse = zod.array(ListAppointmentsResponseItem);
 
-/**
- * @summary Create a new appointment
- */
 export const CreateAppointmentBody = zod.object({
   clientId: zod.string(),
   professionalId: zod.string(),
@@ -359,9 +399,6 @@ export const CreateAppointmentBody = zod.object({
   notes: zod.string().nullish(),
 });
 
-/**
- * @summary Get an appointment by ID
- */
 export const GetAppointmentParams = zod.object({
   id: zod.coerce.string(),
 });
@@ -383,9 +420,6 @@ export const GetAppointmentResponse = zod.object({
   createdAt: zod.string(),
 });
 
-/**
- * @summary Update an appointment
- */
 export const UpdateAppointmentParams = zod.object({
   id: zod.coerce.string(),
 });
@@ -415,16 +449,10 @@ export const UpdateAppointmentResponse = zod.object({
   createdAt: zod.string(),
 });
 
-/**
- * @summary Delete an appointment
- */
 export const DeleteAppointmentParams = zod.object({
   id: zod.coerce.string(),
 });
 
-/**
- * @summary List notifications for the tenant
- */
 export const ListNotificationsResponseItem = zod.object({
   id: zod.string(),
   tenantId: zod.string(),
@@ -438,9 +466,6 @@ export const ListNotificationsResponse = zod.array(
   ListNotificationsResponseItem,
 );
 
-/**
- * @summary Mark a notification as read
- */
 export const MarkNotificationReadParams = zod.object({
   id: zod.coerce.string(),
 });
@@ -453,4 +478,40 @@ export const MarkNotificationReadResponse = zod.object({
   type: zod.enum(["appointment", "system", "reminder"]),
   read: zod.boolean(),
   createdAt: zod.string(),
+});
+
+/**
+ * @summary Create a temporary slot reservation (10 minutes)
+ */
+export const CreateSlotReservationBody = zod.object({
+  professionalId: zod.string(),
+  serviceId: zod.string(),
+  date: zod.string(),
+  startTime: zod.string(),
+});
+
+/**
+ * @summary Confirm a slot reservation after booking is completed
+ */
+export const ConfirmSlotReservationParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const ConfirmSlotReservationResponse = zod.object({
+  id: zod.string(),
+  tenantId: zod.string(),
+  professionalId: zod.string(),
+  serviceId: zod.string(),
+  date: zod.string(),
+  startTime: zod.string(),
+  expiresAt: zod.string(),
+  status: zod.string(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Release all expired pending reservations
+ */
+export const CleanupExpiredReservationsResponse = zod.object({
+  deleted: zod.number(),
 });

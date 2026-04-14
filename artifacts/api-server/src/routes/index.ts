@@ -8,6 +8,8 @@ import clientsRouter from "./clients";
 import appointmentsRouter from "./appointments";
 import notificationsRouter from "./notifications";
 import dashboardRouter from "./dashboard";
+import serviceProfessionalsRouter from "./service_professionals";
+import slotReservationsRouter from "./slot_reservations";
 
 const router: IRouter = Router();
 
@@ -20,5 +22,7 @@ router.use(clientsRouter);
 router.use(appointmentsRouter);
 router.use(notificationsRouter);
 router.use(dashboardRouter);
+router.use(serviceProfessionalsRouter);
+router.use(slotReservationsRouter);
 
 export default router;

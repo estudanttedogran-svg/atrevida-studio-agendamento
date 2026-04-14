@@ -11,6 +11,7 @@ export const servicesTable = pgTable("services", {
   durationMinutes: integer("duration_minutes").notNull(),
   price: numeric("price", { precision: 10, scale: 2 }).notNull(),
   category: text("category"),
+  intervalOverrideMinutes: integer("interval_override_minutes"),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
