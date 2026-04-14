@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useRoute } from "wouter";
 import { format, isBefore, startOfDay, isSunday, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { buildWhatsAppLink, buildBookingReceivedMessage } from "@/utils/whatsapp";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -288,13 +289,28 @@ export default function BookPage() {
         }),
       });
 
+      const formattedPrice = formatPrice(selectedService.price);
+
       setCreatedAppointment({
         serviceName: selectedService.name,
         professionalName: selectedProfessional.name,
         date: formatFullDate(selectedDate),
         time: selectedTime,
-        price: formatPrice(selectedService.price),
+        price: formattedPrice,
       });
+
+      // Trigger 1 — Send booking received WhatsApp message to client
+      const firstName = client.name.split(" ")[0];
+      const waMsg = buildBookingReceivedMessage({
+        firstName,
+        serviceName: selectedService.name,
+        professionalName: selectedProfessional.name,
+        fullDate: formatFullDate(selectedDate),
+        time: selectedTime,
+        price: formattedPrice,
+      });
+      window.open(buildWhatsAppLink(client.phone, waMsg), "_blank");
+
       goTo(6);
     } catch {
       // Show error quietly

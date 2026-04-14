@@ -121,13 +121,17 @@ export default function Notifications() {
             // Open WhatsApp with acceptance message
             if (apt.clientPhone) {
               const firstName = apt.clientName.split(" ")[0];
+              const formattedPrice = Number(apt.price).toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL",
+              });
               const msg = buildAcceptMessage({
                 firstName,
                 serviceName: apt.serviceName,
                 professionalName: apt.professionalName,
                 fullDate: formatFullDate(apt.scheduledAt),
                 time: formatTime(apt.scheduledAt),
-                price: apt.price,
+                price: formattedPrice,
               });
               window.open(buildWhatsAppLink(apt.clientPhone, msg), "_blank");
             }
@@ -146,10 +150,11 @@ export default function Notifications() {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListAppointmentsQueryKey() });
             toast({ title: "Agendamento recusado." });
-            // Open WhatsApp with refusal message
+            // Open WhatsApp with refusal message including booking URL
             if (apt.clientPhone) {
               const firstName = apt.clientName.split(" ")[0];
-              const msg = buildRefuseMessage({ firstName });
+              const bookingUrl = `${window.location.origin}${import.meta.env.BASE_URL}book/atrevida-studio`;
+              const msg = buildRefuseMessage({ firstName, bookingUrl });
               window.open(buildWhatsAppLink(apt.clientPhone, msg), "_blank");
             }
           },
