@@ -17,6 +17,7 @@ router.get("/dashboard/summary", requireAuth, async (req: AuthRequest, res) => {
   const [
     [todayAppointments],
     [weekAppointments],
+    [monthAppointments],
     [clientsCount],
     [professionalsCount],
     [servicesCount],
@@ -26,6 +27,7 @@ router.get("/dashboard/summary", requireAuth, async (req: AuthRequest, res) => {
   ] = await Promise.all([
     db.select({ count: count() }).from(appointmentsTable).where(and(eq(appointmentsTable.tenantId, tenantId), gte(appointmentsTable.scheduledAt, todayStart), lte(appointmentsTable.scheduledAt, todayEnd))),
     db.select({ count: count() }).from(appointmentsTable).where(and(eq(appointmentsTable.tenantId, tenantId), gte(appointmentsTable.scheduledAt, weekStart))),
+    db.select({ count: count() }).from(appointmentsTable).where(and(eq(appointmentsTable.tenantId, tenantId), gte(appointmentsTable.scheduledAt, monthStart))),
     db.select({ count: count() }).from(clientsTable).where(eq(clientsTable.tenantId, tenantId)),
     db.select({ count: count() }).from(professionalsTable).where(and(eq(professionalsTable.tenantId, tenantId), eq(professionalsTable.active, true))),
     db.select({ count: count() }).from(servicesTable).where(and(eq(servicesTable.tenantId, tenantId), eq(servicesTable.active, true))),
@@ -36,6 +38,7 @@ router.get("/dashboard/summary", requireAuth, async (req: AuthRequest, res) => {
 
   res.json({
     totalAppointmentsToday: todayAppointments.count,
+    appointmentsThisMonth: monthAppointments.count,
     totalClientsCount: clientsCount.count,
     totalProfessionalsCount: professionalsCount.count,
     totalServicesCount: servicesCount.count,

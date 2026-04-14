@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Moon, Sun, Bell } from "lucide-react";
+import { Moon, Sun, Bell, Menu } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
@@ -20,7 +20,11 @@ const navMap: Record<string, string> = {
   "/settings": "Configurações",
 };
 
-export function Header() {
+interface HeaderProps {
+  onMenuClick?: () => void;
+}
+
+export function Header({ onMenuClick }: HeaderProps) {
   const { theme, setTheme } = useTheme();
   const [location] = useLocation();
   const { session } = useAuth();
@@ -58,12 +62,22 @@ export function Header() {
   }, [session, queryClient]);
 
   return (
-    <header className="h-16 border-b bg-card flex items-center justify-between px-6 sticky top-0 z-10">
-      <div className="flex items-center gap-4">
-        <h2 className="text-xl font-semibold text-[#2D5A3D] dark:text-[#7CB87A]">
+    <header className="h-16 border-b bg-card flex items-center justify-between px-4 md:px-6 sticky top-0 z-10">
+      <div className="flex items-center gap-3">
+        {/* Hamburger — mobile only */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden text-muted-foreground hover:text-foreground"
+          onClick={onMenuClick}
+          aria-label="Abrir menu"
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
+        <h2 className="text-lg md:text-xl font-semibold text-[#2D5A3D] dark:text-[#7CB87A]">
           {currentTitle}
         </h2>
-        <span className="text-sm font-serif text-muted-foreground hidden md:inline-block italic opacity-50">
+        <span className="text-sm font-serif text-muted-foreground hidden lg:inline-block italic opacity-50">
           Atrevida Studio C&R
         </span>
       </div>

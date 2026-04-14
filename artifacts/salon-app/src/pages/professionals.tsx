@@ -390,11 +390,19 @@ export default function Professionals() {
       {isLoading ? (
         <div className="text-center py-12 text-muted-foreground">Carregando profissionais...</div>
       ) : professionals?.length === 0 ? (
-        <Card className="bg-muted/30 border-dashed text-center py-12">
+        <Card className="bg-muted/30 border-dashed text-center py-16">
           <CardContent>
-            <UserCheck className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
-            <p className="text-lg font-medium">Nenhuma profissional cadastrada</p>
-            <p className="text-sm text-muted-foreground">Adicione o primeiro membro da sua equipe.</p>
+            <div className="w-16 h-16 rounded-full bg-[#2D5A3D]/10 flex items-center justify-center mx-auto mb-4">
+              <UserCheck className="h-8 w-8 text-[#2D5A3D]/40 dark:text-[#7CB87A]/40" />
+            </div>
+            <p className="text-lg font-medium mb-1">Nenhum profissional cadastrado ainda</p>
+            <p className="text-sm text-muted-foreground mb-5">Adicione sua equipe para começar a receber agendamentos.</p>
+            <Button
+              className="bg-[#2D5A3D] hover:bg-[#2D5A3D]/90 text-white gap-2"
+              onClick={() => setIsAddOpen(true)}
+            >
+              <UserCheck className="h-4 w-4" /> Adicionar Profissional
+            </Button>
           </CardContent>
         </Card>
       ) : (

@@ -100,23 +100,56 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-// Step indicator
+// Step indicator with connecting lines + numbers
+const STEP_LABELS = ["Dados", "Serviço", "Data/Hora", "Profissional", "Resumo"];
+
 function StepIndicator({ current, total }: { current: Step; total: number }) {
   return (
-    <div className="flex items-center justify-center gap-2 mb-6">
-      {Array.from({ length: total }, (_, i) => i + 1).map((s) => (
-        <div
-          key={s}
-          className={cn(
-            "h-2 rounded-full transition-all duration-300",
-            s < current
-              ? "w-6 bg-[#2D5A3D]"
-              : s === current
-              ? "w-8 bg-[#C9A84C]"
-              : "w-6 bg-muted"
-          )}
-        />
-      ))}
+    <div className="flex items-center justify-center mb-6 px-2">
+      {Array.from({ length: total }, (_, i) => i + 1).map((s, idx) => {
+        const done = s < current;
+        const active = s === current;
+        return (
+          <div key={s} className="flex items-center">
+            {/* Dot + label */}
+            <div className="flex flex-col items-center gap-1">
+              <div
+                className={cn(
+                  "w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 border-2",
+                  done
+                    ? "bg-[#2D5A3D] border-[#2D5A3D] text-white"
+                    : active
+                    ? "bg-[#C9A84C] border-[#C9A84C] text-[#1A1A1A]"
+                    : "bg-transparent border-muted text-muted-foreground"
+                )}
+              >
+                {done ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <span>{s}</span>
+                )}
+              </div>
+              <span
+                className={cn(
+                  "text-[9px] font-medium tracking-wide uppercase hidden sm:block transition-colors",
+                  active ? "text-[#C9A84C]" : done ? "text-[#2D5A3D]" : "text-muted-foreground/50"
+                )}
+              >
+                {STEP_LABELS[idx]}
+              </span>
+            </div>
+            {/* Connector line */}
+            {idx < total - 1 && (
+              <div
+                className={cn(
+                  "h-0.5 flex-1 mx-1 min-w-[12px] max-w-[32px] transition-all duration-500",
+                  s < current ? "bg-[#2D5A3D]" : "bg-muted"
+                )}
+              />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

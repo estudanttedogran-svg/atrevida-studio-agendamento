@@ -398,11 +398,19 @@ export default function Services() {
       {isLoading ? (
         <div className="text-center py-12 text-muted-foreground">Carregando serviços...</div>
       ) : !services || services.length === 0 ? (
-        <Card className="bg-muted/30 border-dashed text-center py-12">
+        <Card className="bg-muted/30 border-dashed text-center py-16">
           <CardContent>
-            <Scissors className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
-            <p className="text-lg font-medium">Nenhum serviço cadastrado</p>
-            <p className="text-sm text-muted-foreground">Adicione seu primeiro serviço ao catálogo.</p>
+            <div className="w-16 h-16 rounded-full bg-[#C9A84C]/10 flex items-center justify-center mx-auto mb-4">
+              <Scissors className="h-8 w-8 text-[#C9A84C]/40" />
+            </div>
+            <p className="text-lg font-medium mb-1">Nenhum serviço cadastrado ainda</p>
+            <p className="text-sm text-muted-foreground mb-5">Crie seu catálogo de serviços para receber agendamentos.</p>
+            <Button
+              className="bg-[#2D5A3D] hover:bg-[#2D5A3D]/90 text-white gap-2"
+              onClick={() => setIsAddOpen(true)}
+            >
+              <Scissors className="h-4 w-4" /> Adicionar Serviço
+            </Button>
           </CardContent>
         </Card>
       ) : (

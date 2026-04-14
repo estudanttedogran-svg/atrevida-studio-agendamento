@@ -110,58 +110,93 @@ export default function Notifications() {
     return () => clearInterval(interval);
   }, [queryClient]);
 
+  // Optimistically remove appointment from pending list, roll back on error
+  const optimisticRemove = useCallback(
+    (aptId: string) => {
+      const prevData = queryClient.getQueryData<NonNullable<typeof pendingAppointments>>(
+        getListAppointmentsQueryKey({ status: "pending" })
+      );
+      queryClient.setQueryData(
+        getListAppointmentsQueryKey({ status: "pending" }),
+        (old: NonNullable<typeof pendingAppointments> | undefined) =>
+          old ? old.filter((a) => a.id !== aptId) : old
+      );
+      return prevData;
+    },
+    [queryClient]
+  );
+
   const handleAccept = useCallback(
     (apt: NonNullable<typeof pendingAppointments>[number]) => {
+      const prevData = optimisticRemove(apt.id);
+
+      // Fire WhatsApp immediately (optimistic)
+      if (apt.clientPhone) {
+        const firstName = apt.clientName.split(" ")[0];
+        const formattedPrice = Number(apt.price).toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
+        const msg = buildAcceptMessage({
+          firstName,
+          serviceName: apt.serviceName,
+          professionalName: apt.professionalName,
+          fullDate: formatFullDate(apt.scheduledAt),
+          time: formatTime(apt.scheduledAt),
+          price: formattedPrice,
+        });
+        window.open(buildWhatsAppLink(apt.clientPhone, msg), "_blank");
+      }
+
       updateAppointment.mutate(
         { id: apt.id, data: { status: "confirmed" } },
         {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListAppointmentsQueryKey() });
             toast({ title: "Agendamento confirmado com sucesso." });
-            // Open WhatsApp with acceptance message
-            if (apt.clientPhone) {
-              const firstName = apt.clientName.split(" ")[0];
-              const formattedPrice = Number(apt.price).toLocaleString("pt-BR", {
-                style: "currency",
-                currency: "BRL",
-              });
-              const msg = buildAcceptMessage({
-                firstName,
-                serviceName: apt.serviceName,
-                professionalName: apt.professionalName,
-                fullDate: formatFullDate(apt.scheduledAt),
-                time: formatTime(apt.scheduledAt),
-                price: formattedPrice,
-              });
-              window.open(buildWhatsAppLink(apt.clientPhone, msg), "_blank");
+          },
+          onError: () => {
+            // Roll back optimistic update
+            if (prevData !== undefined) {
+              queryClient.setQueryData(getListAppointmentsQueryKey({ status: "pending" }), prevData);
             }
+            toast({ title: "Erro ao confirmar agendamento. Tente novamente.", variant: "destructive" });
           },
         }
       );
     },
-    [updateAppointment, queryClient, toast]
+    [updateAppointment, queryClient, toast, optimisticRemove]
   );
 
   const handleRefuse = useCallback(
     (apt: NonNullable<typeof pendingAppointments>[number]) => {
+      const prevData = optimisticRemove(apt.id);
+
+      // Fire WhatsApp immediately (optimistic)
+      if (apt.clientPhone) {
+        const firstName = apt.clientName.split(" ")[0];
+        const bookingUrl = `${window.location.origin}${import.meta.env.BASE_URL}book/atrevida-studio`;
+        const msg = buildRefuseMessage({ firstName, bookingUrl });
+        window.open(buildWhatsAppLink(apt.clientPhone, msg), "_blank");
+      }
+
       updateAppointment.mutate(
         { id: apt.id, data: { status: "refused" } },
         {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListAppointmentsQueryKey() });
             toast({ title: "Agendamento recusado." });
-            // Open WhatsApp with refusal message including booking URL
-            if (apt.clientPhone) {
-              const firstName = apt.clientName.split(" ")[0];
-              const bookingUrl = `${window.location.origin}${import.meta.env.BASE_URL}book/atrevida-studio`;
-              const msg = buildRefuseMessage({ firstName, bookingUrl });
-              window.open(buildWhatsAppLink(apt.clientPhone, msg), "_blank");
+          },
+          onError: () => {
+            if (prevData !== undefined) {
+              queryClient.setQueryData(getListAppointmentsQueryKey({ status: "pending" }), prevData);
             }
+            toast({ title: "Erro ao recusar agendamento. Tente novamente.", variant: "destructive" });
           },
         }
       );
     },
-    [updateAppointment, queryClient, toast]
+    [updateAppointment, queryClient, toast, optimisticRemove]
   );
 
   const handleChat = useCallback(
