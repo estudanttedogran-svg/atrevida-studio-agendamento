@@ -1,0 +1,30 @@
+You are building a multi-tenant SaaS scheduling system. The first tenant to be configured is a beauty salon called Atrevida Studio C&R, located in Florianópolis, Santa Catarina, Brazil. Use this real business as the reference for all default values, color palette, and naming throughout the system. This is Block 1: Base structure, authentication, and core architecture.
+VISUAL IDENTITY — ATREVIDA STUDIO C&R
+The entire system must be built using the following color palette inspired by the real salon's aesthetic — a lush green plant wall backdrop, elegant gold typography, and clean white spaces:
+Primary color (dark green): #2D5A3D
+Secondary color (light green): #7CB87A
+Background: #FAFAFA
+Text: #2C2C2C
+Accent/gold: #C9A84C
+Every button, highlight, active state, progress indicator, and call-to-action must use these colors consistently. The system must feel elegant, feminine, and premium — appropriate for a high-quality beauty salon. No generic blues or grays as primary colors. Stick strictly to this palette.
+MULTI-TENANT ARCHITECTURE
+Every piece of data in the entire system must be linked to a tenant_id. This is non-negotiable. No query should ever return data without filtering by tenant_id. Each business owner will have their own isolated environment. One tenant must never see or affect another tenant's data.
+In Supabase, create a tenants table with the following fields: id (uuid, primary key), name (text), slug (text, unique — this will be the custom URL identifier), active (boolean, default true), whatsapp_contact (text — this is the admin's WhatsApp number for the personalization redirect), created_at (timestamp).
+Pre-populate the first tenant record with the following real data: name = "Atrevida Studio C&R", slug = "atrevida-studio", active = true, whatsapp_contact = "5548991855348".
+The active field is the kill switch. When set to false, the entire system for that tenant becomes inaccessible. All other tenants remain completely unaffected.
+AUTHENTICATION
+Build a login page for the admin (business owner). Use Supabase Auth for authentication. After login, the system must identify which tenant this admin belongs to and load only that tenant's data.
+The login page must reflect the Atrevida Studio C&R visual identity. Use the dark green #2D5A3D as the background or as a strong accent. Display the salon name "Atrevida Studio C&R" at the top center in an elegant cursive-style font (use Google Fonts — suggest Playfair Display or Cormorant Garamond). Below the name, display a thin gold #C9A84C horizontal line as a decorative separator. The login form must be clean, minimal, and feel trustworthy.
+SIDEBAR NAVIGATION
+Build a fully functional sidebar on the left side of the admin panel. The sidebar background must be dark green #2D5A3D. Active section highlight must use gold #C9A84C. Text and icons must be white or very light to contrast against the dark green.
+The sidebar must contain the following sections in this exact order: Início, Notificações, Agenda, Clientes, Profissionais, Serviços, Configurações. Each section must have a distinct icon and a label in Brazilian Portuguese. The sidebar must be collapsible on smaller screens with a hamburger menu. The active section must be visually highlighted with the gold accent color.
+DARK AND LIGHT MODE
+Implement a dark/light mode toggle. Place the toggle button in the top right corner of the header. In light mode, use the #FAFAFA background with #2C2C2C text and #2D5A3D accents. In dark mode, use a deep dark background #1A1A1A with white text and keep the #C9A84C gold as the accent color. The preference must be saved locally so it persists between sessions. Both modes must feel intentionally designed, not simply inverted.
+BASE LAYOUT
+The overall layout must be: sidebar fixed on the left with dark green background, main content area on the right with #FAFAFA background. The header inside the main content area must show the current section name in #2D5A3D, the dark/light toggle, and a notification bell icon with a gold badge counter. Display "Atrevida Studio C&R" as a subtle watermark or secondary label in the header. The design must feel like a premium salon management tool, not a generic SaaS dashboard.
+TYPOGRAPHY
+Use Google Fonts throughout the system. For headings and the salon name: Playfair Display or Cormorant Garamond (elegant, feminine, serif). For body text and UI elements: Inter or Lato (clean, readable, modern). This combination creates the premium beauty brand feeling appropriate for Atrevida Studio C&R.
+TECH STACK
+Use React for the frontend. Use Supabase for database and authentication. Use TailwindCSS for styling. All text visible to the end user must be in Brazilian Portuguese. All code, variables, and comments must be in English.
+IMPORTANT NOTES
+Do not build any other features yet. Focus exclusively on: project structure, Supabase connection, multi-tenant architecture with the Atrevida Studio C&R tenant pre-configured, authentication with branded login page, sidebar with all sections, dark/light mode, and base layout. Every subsequent block will build on top of this foundation, so make it solid, scalable, and visually consistent with the salon's identity. The system must already feel like it belongs to Atrevida Studio C&R from the very first screen.
