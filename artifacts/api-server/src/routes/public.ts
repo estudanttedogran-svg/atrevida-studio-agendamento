@@ -8,6 +8,7 @@ import {
   clientsTable,
   appointmentsTable,
   notificationsTable,
+  tenantSettingsTable,
 } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { getAvailableSlots } from "../utils/availability";
@@ -43,12 +44,26 @@ router.get("/public/booking/:slug", async (req, res) => {
     .from(professionalsTable)
     .where(and(eq(professionalsTable.tenantId, tenant.id), eq(professionalsTable.active, true)));
 
+  // Get or create tenant settings for booking constraints
+  let [settings] = await db
+    .select()
+    .from(tenantSettingsTable)
+    .where(eq(tenantSettingsTable.tenantId, tenant.id))
+    .limit(1);
+  if (!settings) {
+    [settings] = await db
+      .insert(tenantSettingsTable)
+      .values({ tenantId: tenant.id })
+      .returning();
+  }
+
   res.json({
     tenant: {
       id: tenant.id,
       name: tenant.name,
       slug: tenant.slug,
       active: tenant.active,
+      maxBookingDaysAhead: settings.maxBookingDaysAhead,
     },
     services: services.map((s) => ({
       ...s,

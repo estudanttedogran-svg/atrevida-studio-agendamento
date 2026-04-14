@@ -25,6 +25,7 @@ interface Tenant {
   name: string;
   slug: string;
   active: boolean;
+  maxBookingDaysAhead: number;
 }
 
 interface Service {
@@ -335,9 +336,14 @@ export default function BookPage() {
     window.scrollTo({ top: 0 });
   };
 
-  // Disable dates: past + sundays
+  // Disable dates: past + sundays + beyond maxBookingDaysAhead
+  const maxDate = tenant ? addDays(startOfDay(new Date()), tenant.maxBookingDaysAhead) : addDays(startOfDay(new Date()), 30);
   const isDisabledDate = (date: Date) => {
-    return isBefore(date, startOfDay(new Date())) || isSunday(date);
+    return (
+      isBefore(date, startOfDay(new Date())) ||
+      isSunday(date) ||
+      !isBefore(date, addDays(maxDate, 1))
+    );
   };
 
   // Inactive tenant
@@ -575,6 +581,7 @@ export default function BookPage() {
                     onSelect={setSelectedDate}
                     disabled={isDisabledDate}
                     fromDate={addDays(new Date(), 0)}
+                    toDate={maxDate}
                     locale={ptBR}
                     className="rounded-xl border border-[#2D5A3D]/20 bg-white p-3"
                     classNames={{
