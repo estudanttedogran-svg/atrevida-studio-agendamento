@@ -88,17 +88,26 @@ All authenticated via `Authorization: Bearer <supabase_token>`:
 - `POST /api/slot-reservations` — create a slot hold
 - `PATCH /api/slot-reservations/:id/confirm` — confirm a slot reservation
 - `DELETE /api/slot-reservations/cleanup` — remove expired reservations
+- `GET /api/reminders` — list due reminders
+- `PATCH /api/reminders/:id/sent` — mark reminder as sent
+
+**Public endpoints (no auth required):**
+- `GET /api/public/booking/:slug` — tenant info + services + professionals
+- `GET /api/public/booking/:slug/slots?serviceId=&date=` — available time slots (merged across professionals)
+- `GET /api/public/booking/:slug/professionals?serviceId=&date=&time=` — available professionals for a slot
+- `POST /api/public/booking/:slug/appointments` — create appointment + upsert client + notify admin
 
 ## Pages (Frontend)
 
 - `/login` — Branded login page (Supabase Auth)
 - `/dashboard` — Início: stats + today's appointments
-- `/notifications` — Notificações: notification list
-- `/agenda` — Agenda: appointment calendar/list
-- `/clients` — Clientes: client management
-- `/professionals` — Profissionais: team management
-- `/services` — Serviços: service catalog
+- `/notifications` — Notificações: Pendentes/Todas tabs, real-time badge, WhatsApp actions
+- `/agenda` — Agenda: Dia/Semana/Mês views, appointment creation
+- `/clients` — Clientes: client directory + history Sheet panel
+- `/professionals` — Profissionais: team management with availability config
+- `/services` — Serviços: service catalog + professional linking
 - `/settings` — Configurações: tenant info
+- `/book/:slug` — **PUBLIC** booking flow (no auth) — e.g. `/book/atrevida-studio`
 
 ## Sidebar Navigation (Brazilian Portuguese)
 
@@ -129,3 +138,5 @@ Order: Início, Notificações, Agenda, Clientes, Profissionais, Serviços, Conf
 
 - [x] Block 1: Base structure, authentication, multi-tenant architecture, sidebar, dark/light mode
 - [x] Block 2: Scheduling engine — availability system, service-professional linking, slot reservations. DB: added bio/working hours/day toggles to professionals, interval_override to services, service_professionals junction table, slot_reservations table. API: getAvailableSlots() utility, new routes. Frontend: rebuilt professionals.tsx (day toggles, bio, specialty tags, working hours) and services.tsx (service-professional panel).
+- [x] Block 3: Appointment management, notifications, WhatsApp integration, agenda views. DB: added `refused` to appointment status enum, reminders table. API: rebuilt appointments.ts (date range filter, clientPhone in join, auto-reminder on confirm, refused status), new clients.ts (/clients/:id/appointments history), new reminders.ts routes. Frontend: rebuilt notifications.tsx (Pendentes/Todas tabs, real-time Supabase subscription, WhatsApp actions), rebuilt agenda.tsx (Dia/Semana/Mês views), rebuilt clients.tsx (history Sheet panel, visit stats), updated Header.tsx (real-time pending count badge), new whatsapp.ts utility.
+- [x] Block 4: Public booking page — fully public multi-step booking flow at /book/:slug. API: new /api/public/booking/:slug routes (tenant info, slots, professionals, appointment creation — all without auth). Frontend: new book.tsx (6-step flow: client info, service selection, date+time, professional, confirmation, success). Features: phone mask, availability-driven slot grid, auto-skip professional step when only 1 available, appointment created with pending status + admin notification, animated step transitions with Framer Motion, mobile-first design.

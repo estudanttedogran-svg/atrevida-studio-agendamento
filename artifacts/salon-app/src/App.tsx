@@ -15,6 +15,7 @@ import Professionals from "@/pages/professionals";
 import Services from "@/pages/services";
 import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
+import BookPage from "@/pages/book";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -68,6 +69,7 @@ function PublicRoute({ component: Component }: { component: React.ComponentType 
 function Router() {
   return (
     <Switch>
+      <Route path="/book/:slug" component={BookPage} />
       <Route path="/login"><PublicRoute component={Login} /></Route>
       <Route path="/"><Redirect to="/dashboard" /></Route>
       <Route path="/dashboard"><ProtectedRoute component={Dashboard} /></Route>

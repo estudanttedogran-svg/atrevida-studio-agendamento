@@ -11,9 +11,11 @@ import dashboardRouter from "./dashboard";
 import serviceProfessionalsRouter from "./service_professionals";
 import slotReservationsRouter from "./slot_reservations";
 import remindersRouter from "./reminders";
+import publicRouter from "./public";
 
 const router: IRouter = Router();
 
+router.use(publicRouter);
 router.use(healthRouter);
 router.use(authRouter);
 router.use(tenantsRouter);
