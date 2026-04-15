@@ -51,6 +51,20 @@ export default function Dashboard() {
     query: { queryKey: getGetTodayAppointmentsQueryKey(), staleTime: 30_000 },
   });
 
+  // Midnight reset: detect date change and refresh today's appointments
+  useEffect(() => {
+    let lastDate = new Date().toDateString();
+    const interval = setInterval(() => {
+      const currentDate = new Date().toDateString();
+      if (currentDate !== lastDate) {
+        lastDate = currentDate;
+        queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetTodayAppointmentsQueryKey() });
+      }
+    }, 60_000); // check every minute
+    return () => clearInterval(interval);
+  }, [queryClient]);
+
   // Real-time: invalidate dashboard data when appointments or notifications change
   useEffect(() => {
     if (!session) return;

@@ -459,7 +459,7 @@ export default function BookPage() {
                         if (clientErrors.name) setClientErrors((e) => ({ ...e, name: undefined }));
                       }}
                       placeholder="Seu nome completo"
-                      className="text-base h-12 border-[#2D5A3D]/30 focus-visible:ring-[#2D5A3D]"
+                      className="text-base h-12 border-[#2D5A3D]/30 focus-visible:ring-[#2D5A3D] text-[#2C2C2C] bg-white placeholder:text-[#2C2C2C]/40"
                     />
                     {clientErrors.name && (
                       <p className="text-rose-500 text-xs mt-1">{clientErrors.name}</p>
@@ -481,7 +481,7 @@ export default function BookPage() {
                         }}
                         placeholder="(48) 99999-0000"
                         type="tel"
-                        className="text-base h-12 pl-9 border-[#2D5A3D]/30 focus-visible:ring-[#2D5A3D]"
+                        className="text-base h-12 pl-9 border-[#2D5A3D]/30 focus-visible:ring-[#2D5A3D] text-[#2C2C2C] bg-white placeholder:text-[#2C2C2C]/40"
                         maxLength={15}
                       />
                     </div>
@@ -500,7 +500,7 @@ export default function BookPage() {
                       onChange={(e) => setClient((c) => ({ ...c, email: e.target.value }))}
                       placeholder="seu@email.com"
                       type="email"
-                      className="text-base h-12 border-[#2D5A3D]/30 focus-visible:ring-[#2D5A3D]"
+                      className="text-base h-12 border-[#2D5A3D]/30 focus-visible:ring-[#2D5A3D] text-[#2C2C2C] bg-white placeholder:text-[#2C2C2C]/40"
                     />
                   </div>
                 </div>

@@ -51,7 +51,7 @@ const STATUS_LABELS: Record<string, string> = {
   pending: "Pendente",
   confirmed: "Confirmado",
   completed: "Concluído",
-  cancelled: "Cancelado",
+  cancelled: "Recusado",
   refused: "Recusado",
 };
 
@@ -63,6 +63,9 @@ function statusClass(status: string) {
       return "bg-[#C9A84C]/10 border-[#C9A84C]/30 text-[#B8973B]";
     case "completed":
       return "bg-muted/60 border-muted text-muted-foreground";
+    case "refused":
+    case "cancelled":
+      return "bg-rose-50 border-rose-200 text-rose-600 dark:bg-rose-900/20 dark:border-rose-700/30 dark:text-rose-400";
     default:
       return "bg-muted/30 border-muted/30 text-muted-foreground opacity-60";
   }
@@ -76,6 +79,9 @@ function statusBadgeClass(status: string) {
       return "bg-[#C9A84C] text-[#1A1A1A]";
     case "completed":
       return "bg-muted text-muted-foreground";
+    case "refused":
+    case "cancelled":
+      return "bg-rose-500 text-white";
     default:
       return "bg-muted/50 text-muted-foreground";
   }
@@ -319,11 +325,11 @@ export default function Agenda() {
                     (a) => format(new Date(a.scheduledAt), "HH:mm") === slot
                   );
                   return (
-                    <div key={day.toISOString()} className="border-r last:border-r-0 p-0.5">
+                    <div key={day.toISOString()} className="border-r last:border-r-0 p-0.5 flex flex-col gap-0.5">
                       {slotApts.map((apt) => (
                         <button
                           key={apt.id}
-                          className={`w-full text-left text-[10px] rounded p-1 border leading-tight ${statusClass(apt.status)}`}
+                          className={`w-full flex-1 text-left text-[10px] rounded p-1 border leading-tight ${statusClass(apt.status)}`}
                           onClick={() => setDetailApt(apt)}
                         >
                           <p className="font-semibold truncate">{apt.clientName}</p>
@@ -350,8 +356,31 @@ export default function Agenda() {
     const days = eachDayOfInterval({ start: gridStart, end: gridEnd });
     const expandedApts = expandedDay ? (aptsByDate[format(expandedDay, "yyyy-MM-dd")] ?? []) : [];
 
+    // Returns dot color class based on confirmed appointment count
+    const dotColor = (count: number) => {
+      if (count === 0) return "bg-muted-foreground/30";
+      if (count <= 5) return "bg-yellow-400";
+      if (count <= 11) return "bg-orange-400";
+      return "bg-rose-500";
+    };
+
     return (
       <div className="flex-1 flex flex-col gap-4">
+        {/* Color legend */}
+        <div className="flex flex-wrap items-center gap-4 px-1 text-xs text-muted-foreground">
+          {[
+            { color: "bg-muted-foreground/30", label: "Sem agendamentos" },
+            { color: "bg-yellow-400", label: "1 a 5 agendamentos" },
+            { color: "bg-orange-400", label: "6 a 11 agendamentos" },
+            { color: "bg-rose-500", label: "12 ou mais agendamentos" },
+          ].map(({ color, label }) => (
+            <div key={label} className="flex items-center gap-1.5">
+              <span className={`w-2 h-2 rounded-full shrink-0 ${color}`} />
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+
         <Card className="border-border/50 shadow-sm">
           <CardContent className="p-3">
             {/* Weekday headers */}
@@ -366,7 +395,8 @@ export default function Agenda() {
             <div className="grid grid-cols-7 gap-0.5">
               {days.map((day) => {
                 const key = format(day, "yyyy-MM-dd");
-                const hasApts = (aptsByDate[key]?.length ?? 0) > 0;
+                const dayApts = aptsByDate[key] ?? [];
+                const confirmedCount = dayApts.filter((a) => a.status === "confirmed").length;
                 const isCurrentMonth = isSameMonth(day, selectedDate);
                 const isToday = isSameDay(day, new Date());
                 const isExpanded = expandedDay ? isSameDay(day, expandedDay) : false;
@@ -388,8 +418,8 @@ export default function Agenda() {
                     >
                       {format(day, "d")}
                     </span>
-                    {hasApts && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#C9A84C] shrink-0" />
+                    {isCurrentMonth && (
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor(confirmedCount)}`} />
                     )}
                   </button>
                 );

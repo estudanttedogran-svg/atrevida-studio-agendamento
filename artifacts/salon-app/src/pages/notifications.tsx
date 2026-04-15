@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   useListNotifications,
   useMarkNotificationRead,
@@ -27,6 +27,10 @@ import {
   Scissors,
   User,
   BellRing,
+  ListChecks,
+  CheckCheck,
+  Square,
+  CheckSquare,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -54,6 +58,9 @@ function formatPrice(price: number) {
 
 export default function Notifications() {
   const [activeTab, setActiveTab] = useState<"pending" | "all">("pending");
+  const [multiSelectMode, setMultiSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [readFilter, setReadFilter] = useState<"all" | "unread" | "read">("all");
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -242,6 +249,53 @@ export default function Notifications() {
 
   const unreadCount = notifications?.filter((n) => !n.read).length ?? 0;
   const pendingCount = pendingAppointments?.length ?? 0;
+
+  // Filtered notifications based on readFilter
+  const filteredNotifications = useMemo(() => {
+    if (!notifications) return [];
+    if (readFilter === "unread") return notifications.filter((n) => !n.read);
+    if (readFilter === "read") return notifications.filter((n) => n.read);
+    return notifications;
+  }, [notifications, readFilter]);
+
+  // Mark all notifications as read
+  const handleMarkAllRead = useCallback(() => {
+    const unread = notifications?.filter((n) => !n.read) ?? [];
+    if (!unread.length) return;
+    Promise.all(
+      unread.map((n) => markAsRead.mutateAsync({ id: n.id }))
+    ).then(() => {
+      queryClient.invalidateQueries({ queryKey: getListNotificationsQueryKey() });
+      toast({ title: `${unread.length} notificações marcadas como lidas.` });
+    }).catch(() => {
+      toast({ title: "Erro ao marcar como lidas.", variant: "destructive" });
+    });
+  }, [notifications, markAsRead, queryClient, toast]);
+
+  // Mark selected notifications as read
+  const handleBulkMarkRead = useCallback(() => {
+    const toMark = [...selectedIds];
+    if (!toMark.length) return;
+    Promise.all(
+      toMark.map((id) => markAsRead.mutateAsync({ id }))
+    ).then(() => {
+      queryClient.invalidateQueries({ queryKey: getListNotificationsQueryKey() });
+      setSelectedIds(new Set());
+      setMultiSelectMode(false);
+      toast({ title: `${toMark.length} notificações marcadas como lidas.` });
+    }).catch(() => {
+      toast({ title: "Erro ao marcar como lidas.", variant: "destructive" });
+    });
+  }, [selectedIds, markAsRead, queryClient, toast]);
+
+  const toggleSelect = useCallback((id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
 
   const tabClass = (tab: "pending" | "all") =>
     `px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
@@ -438,27 +492,112 @@ export default function Notifications() {
       {/* All notifications tab */}
       {activeTab === "all" && (
         <div className="space-y-3">
+          {/* Toolbar — filter + mark all + multi-select */}
+          {notifications && notifications.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 pb-1">
+              {/* Read filter */}
+              <div className="flex rounded-lg border border-border/50 overflow-hidden text-xs">
+                {(["all", "unread", "read"] as const).map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setReadFilter(f)}
+                    className={`px-3 py-1.5 font-medium transition-colors ${
+                      readFilter === f
+                        ? "bg-[#2D5A3D] text-white"
+                        : "hover:bg-muted/50 text-muted-foreground"
+                    }`}
+                  >
+                    {f === "all" ? "Todas" : f === "unread" ? "Não lidas" : "Lidas"}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1.5 ml-auto">
+                {/* Multi-select toggle */}
+                <Button
+                  variant={multiSelectMode ? "default" : "outline"}
+                  size="sm"
+                  className={`text-xs gap-1.5 h-8 ${multiSelectMode ? "bg-[#2D5A3D] text-white hover:bg-[#2D5A3D]/90" : ""}`}
+                  onClick={() => {
+                    setMultiSelectMode((m) => !m);
+                    setSelectedIds(new Set());
+                  }}
+                >
+                  <ListChecks className="h-3.5 w-3.5" />
+                  {multiSelectMode ? "Cancelar seleção" : "Selecionar"}
+                </Button>
+
+                {/* Mark selected as read */}
+                {multiSelectMode && selectedIds.size > 0 && (
+                  <Button
+                    size="sm"
+                    className="text-xs gap-1.5 h-8 bg-[#C9A84C] hover:bg-[#B8973B] text-[#1A1A1A]"
+                    onClick={handleBulkMarkRead}
+                    disabled={markAsRead.isPending}
+                  >
+                    <CheckCheck className="h-3.5 w-3.5" />
+                    Marcar {selectedIds.size} como lida{selectedIds.size > 1 ? "s" : ""}
+                  </Button>
+                )}
+
+                {/* Mark all as read */}
+                {!multiSelectMode && unreadCount > 0 && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs gap-1.5 h-8 border-[#2D5A3D]/30 text-[#2D5A3D] dark:text-[#7CB87A]"
+                    onClick={handleMarkAllRead}
+                    disabled={markAsRead.isPending}
+                  >
+                    <CheckCheck className="h-3.5 w-3.5" />
+                    Marcar tudo como lido
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
           {loadingNotifications ? (
             <div className="text-center py-12 text-muted-foreground">Carregando...</div>
-          ) : !notifications?.length ? (
+          ) : !filteredNotifications.length ? (
             <Card className="bg-muted/30 border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-12">
                 <Bell className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                <p className="text-lg font-medium">Nenhuma notificação</p>
+                <p className="text-lg font-medium">
+                  {readFilter === "unread" ? "Nenhuma notificação não lida" :
+                   readFilter === "read" ? "Nenhuma notificação lida" :
+                   "Nenhuma notificação"}
+                </p>
               </CardContent>
             </Card>
           ) : (
-            notifications.map((notification) => (
+            filteredNotifications.map((notification) => (
               <Card
                 key={notification.id}
                 className={`transition-colors ${
                   !notification.read
                     ? "border-l-4 border-l-[#C9A84C] bg-[#C9A84C]/5 dark:bg-[#C9A84C]/10"
                     : "opacity-70"
-                }`}
+                } ${multiSelectMode && selectedIds.has(notification.id) ? "ring-2 ring-[#2D5A3D]" : ""}`}
+                onClick={multiSelectMode ? () => {
+                  if (!notification.read) toggleSelect(notification.id);
+                } : undefined}
+                style={multiSelectMode && !notification.read ? { cursor: "pointer" } : undefined}
               >
                 <CardContent className="p-4 flex items-start justify-between gap-4">
-                  <div>
+                  {/* Multi-select checkbox */}
+                  {multiSelectMode && (
+                    <div className="shrink-0 mt-0.5">
+                      {notification.read ? (
+                        <div className="w-5 h-5 rounded border border-muted bg-muted/30" />
+                      ) : selectedIds.has(notification.id) ? (
+                        <CheckSquare className="h-5 w-5 text-[#2D5A3D]" />
+                      ) : (
+                        <Square className="h-5 w-5 text-muted-foreground" />
+                      )}
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
                     <p className="font-semibold">{notification.title}</p>
                     <p className="text-sm text-muted-foreground mt-0.5">
                       {notification.message}
@@ -478,7 +617,7 @@ export default function Notifications() {
                       )}
                     </p>
                   </div>
-                  {!notification.read && (
+                  {!notification.read && !multiSelectMode && (
                     <Button
                       variant="ghost"
                       size="sm"

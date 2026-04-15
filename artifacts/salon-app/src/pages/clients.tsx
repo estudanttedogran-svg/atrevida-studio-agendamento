@@ -43,6 +43,7 @@ import {
   User,
   CalendarCheck,
   TrendingUp,
+  FileText,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -492,15 +493,36 @@ export default function Clients() {
                     <History className="h-3.5 w-3.5" />
                     <span className="font-semibold text-foreground">{client.totalVisits}</span>{" "}
                     {client.totalVisits === 1 ? "visita" : "visitas"}
+                    {client.lastVisitAt && (
+                      <span className="ml-1 text-muted-foreground/60">
+                        · {format(new Date(client.lastVisitAt), "dd/MM/yy", { locale: ptBR })}
+                      </span>
+                    )}
                   </div>
-                  {client.lastVisitAt ? (
-                    <div className="text-xs flex items-center text-muted-foreground">
-                      <Clock className="mr-1 h-3 w-3" />
-                      {format(new Date(client.lastVisitAt), "dd/MM/yyyy", { locale: ptBR })}
-                    </div>
-                  ) : (
-                    <span className="text-xs text-muted-foreground/50">Sem visitas</span>
-                  )}
+                  {client.notes ? (
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 text-xs px-2 text-[#2D5A3D] dark:text-[#7CB87A] hover:bg-[#2D5A3D]/10"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <FileText className="h-3 w-3 mr-1" /> Observação
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-sm" onClick={(e) => e.stopPropagation()}>
+                        <DialogHeader>
+                          <DialogTitle className="font-serif text-[#2D5A3D]">
+                            Observação — {client.name}
+                          </DialogTitle>
+                        </DialogHeader>
+                        <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-wrap">
+                          {client.notes}
+                        </p>
+                      </DialogContent>
+                    </Dialog>
+                  ) : null}
                 </div>
               </CardContent>
             </Card>

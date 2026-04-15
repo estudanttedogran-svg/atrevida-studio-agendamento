@@ -18,8 +18,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Plus, MoreVertical, Edit2, Trash2, Phone, Clock, UserCheck, X, ChevronDown } from "lucide-react";
+import { Plus, MoreVertical, Edit2, Trash2, Phone, Clock, UserCheck, X, ChevronDown, MessageCircle } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
@@ -270,6 +271,7 @@ export default function Professionals() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedProf, setSelectedProf] = useState<any>(null);
+  const [detailProf, setDetailProf] = useState<any>(null);
   const [formData, setFormData] = useState<FormData>(DEFAULT_FORM);
 
   const queryClient = useQueryClient();
@@ -410,7 +412,8 @@ export default function Professionals() {
           {professionals?.map((prof) => (
             <Card
               key={prof.id}
-              className={`overflow-hidden hover:shadow-md transition-all ${!prof.active ? "opacity-60" : ""}`}
+              className={`overflow-hidden hover:shadow-md transition-all cursor-pointer ${!prof.active ? "opacity-60" : ""}`}
+              onClick={() => setDetailProf(prof)}
             >
               <div className="h-1.5 bg-gradient-to-r from-[#2D5A3D] to-[#7CB87A]"></div>
               <CardHeader className="p-5 pb-3 flex flex-row justify-between items-start">
@@ -432,20 +435,20 @@ export default function Professionals() {
                   </div>
                 </div>
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
+                  <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                     <Button variant="ghost" className="h-8 w-8 p-0 flex-shrink-0">
                       <MoreVertical className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => openEdit(prof)}>
+                    <DropdownMenuItem onClick={(e) => { e.stopPropagation(); openEdit(prof); }}>
                       <Edit2 className="mr-2 h-4 w-4" /> Editar
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleToggleActive(prof)}>
+                    <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleToggleActive(prof); }}>
                       <Switch className="mr-2 h-4 w-4" />
                       {prof.active ? "Inativar" : "Ativar"}
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => { setSelectedProf(prof); setIsDeleteOpen(true); }} className="text-red-600">
+                    <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setSelectedProf(prof); setIsDeleteOpen(true); }} className="text-red-600">
                       <Trash2 className="mr-2 h-4 w-4" /> Excluir
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -520,6 +523,110 @@ export default function Professionals() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Professional detail sheet */}
+      <Sheet open={!!detailProf} onOpenChange={(o) => !o && setDetailProf(null)}>
+        <SheetContent className="w-full sm:max-w-md overflow-y-auto">
+          {detailProf && (
+            <>
+              <SheetHeader className="pb-2">
+                <div className="flex items-center gap-4 mt-2">
+                  <Avatar className="h-16 w-16 border-2 border-[#C9A84C]/40">
+                    <AvatarImage src={detailProf.avatarUrl ?? undefined} />
+                    <AvatarFallback className="bg-[#2D5A3D]/10 text-[#2D5A3D] dark:text-[#7CB87A] font-semibold text-xl">
+                      {getInitials(detailProf.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <SheetTitle className="text-xl font-semibold font-[Cormorant_Garamond]">{detailProf.name}</SheetTitle>
+                    <Badge className={`mt-1 text-xs border-0 ${detailProf.active ? "bg-[#2D5A3D]/10 text-[#2D5A3D] dark:text-[#7CB87A]" : "bg-muted text-muted-foreground"}`}>
+                      {detailProf.active ? "Ativa" : "Inativa"}
+                    </Badge>
+                  </div>
+                </div>
+              </SheetHeader>
+
+              <div className="mt-6 space-y-5">
+                {/* Bio */}
+                {detailProf.bio && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Sobre</p>
+                    <p className="text-sm leading-relaxed">{detailProf.bio}</p>
+                  </div>
+                )}
+
+                {/* Specialties */}
+                {detailProf.specialties?.length > 0 && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Especialidades</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {detailProf.specialties.map((s: string, i: number) => (
+                        <Badge key={i} variant="outline" className="text-xs bg-[#7CB87A]/10 text-[#2D5A3D] dark:text-[#7CB87A] border-[#7CB87A]/30">
+                          {s}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Working hours */}
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Horário de Trabalho</p>
+                  <div className="flex items-center text-sm gap-2">
+                    <Clock className="h-4 w-4 text-[#C9A84C]" />
+                    <span>{detailProf.workingHoursStart} – {detailProf.workingHoursEnd}</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-1 ml-6">{formatWorkingDays(detailProf.workingDays)}</p>
+                </div>
+
+                {/* Contact */}
+                {detailProf.whatsapp && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Contato</p>
+                    <a
+                      href={`https://wa.me/55${detailProf.whatsapp.replace(/\D/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-sm text-[#2D5A3D] dark:text-[#7CB87A] hover:underline"
+                    >
+                      <MessageCircle className="h-4 w-4 text-[#C9A84C]" />
+                      {detailProf.whatsapp}
+                    </a>
+                  </div>
+                )}
+
+                {/* Commission */}
+                {detailProf.commissionRate != null && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Comissão</p>
+                    <p className="text-sm">{detailProf.commissionRate}%</p>
+                  </div>
+                )}
+
+                {/* Actions */}
+                <div className="pt-2 border-t flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 gap-1.5 border-[#2D5A3D]/30 text-[#2D5A3D] dark:text-[#7CB87A]"
+                    onClick={() => { setDetailProf(null); openEdit(detailProf); }}
+                  >
+                    <Edit2 className="h-3.5 w-3.5" /> Editar
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 gap-1.5"
+                    onClick={() => { setDetailProf(null); handleToggleActive(detailProf); }}
+                  >
+                    {detailProf.active ? "Inativar" : "Ativar"}
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
