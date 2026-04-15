@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { notificationsTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 
 const router = Router();
@@ -10,7 +10,8 @@ router.get("/notifications", requireAuth, async (req: AuthRequest, res) => {
   const notifications = await db
     .select()
     .from(notificationsTable)
-    .where(eq(notificationsTable.tenantId, req.tenantId!));
+    .where(eq(notificationsTable.tenantId, req.tenantId!))
+    .orderBy(desc(notificationsTable.createdAt));
 
   res.json(notifications.map((n) => ({
     ...n,

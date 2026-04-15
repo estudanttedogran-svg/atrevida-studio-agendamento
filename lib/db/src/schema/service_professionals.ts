@@ -8,8 +8,8 @@ import { professionalsTable } from "./professionals";
 export const serviceProfessionalsTable = pgTable("service_professionals", {
   id: uuid("id").primaryKey().defaultRandom(),
   tenantId: uuid("tenant_id").notNull().references(() => tenantsTable.id),
-  serviceId: uuid("service_id").notNull().references(() => servicesTable.id),
-  professionalId: uuid("professional_id").notNull().references(() => professionalsTable.id),
+  serviceId: uuid("service_id").notNull().references(() => servicesTable.id, { onDelete: "cascade" }),
+  professionalId: uuid("professional_id").notNull().references(() => professionalsTable.id, { onDelete: "cascade" }),
 });
 
 export const insertServiceProfessionalSchema = createInsertSchema(serviceProfessionalsTable).omit({ id: true });

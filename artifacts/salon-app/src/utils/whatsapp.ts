@@ -23,6 +23,21 @@ export function buildWhatsAppLink(phone: string, message: string): string {
   return `https://wa.me/${normalized}?text=${encoded}`;
 }
 
+// Emoji constants using Unicode code points — avoids source file encoding issues
+const E = {
+  smile: "\u{1F60A}",     // 😊
+  green: "\u{1F49A}",     // 💚
+  scissors: "\u2702\uFE0F", // ✂️
+  woman: "\u{1F469}",     // 👩
+  calendar: "\u{1F4C5}",  // 📅
+  clock: "\u{1F550}",     // 🕐
+  money: "\u{1F4B0}",     // 💰
+  leaf: "\u{1F33F}",      // 🌿
+  check: "\u2705",        // ✅
+  sad: "\u{1F614}",       // 😔
+  wave: "\u{1F44B}",      // 👋
+};
+
 // Build the booking received acknowledgement message (fires on public booking page immediately after appointment creation)
 export function buildBookingReceivedMessage(params: {
   firstName: string;
@@ -33,14 +48,14 @@ export function buildBookingReceivedMessage(params: {
   price: string;
 }): string {
   return (
-    `Olá ${params.firstName}! 😊 Recebemos o seu agendamento no Atrevida Studio C&R 💚\n\n` +
-    `Aqui estão os detalhes:\n` +
-    `✂️ Serviço: ${params.serviceName}\n` +
-    `👩 Profissional: ${params.professionalName}\n` +
-    `📅 Data: ${params.fullDate}\n` +
-    `🕐 Horário: ${params.time}\n` +
-    `💰 Valor: ${params.price}\n\n` +
-    `Nossa equipe vai confirmar em breve. Até lá! 🌿`
+    `Ol\u00e1 ${params.firstName}! ${E.smile} Recebemos o seu agendamento no Atrevida Studio C&R. ` +
+    `Aqui est\u00e3o os detalhes: ` +
+    `${E.scissors} Servi\u00e7o: ${params.serviceName} \u2022 ` +
+    `${E.woman} Profissional: ${params.professionalName} \u2022 ` +
+    `${E.calendar} Data: ${params.fullDate} \u2022 ` +
+    `${E.clock} Hor\u00e1rio: ${params.time} \u2022 ` +
+    `${E.money} Valor: R$ ${params.price}. ` +
+    `Nossa equipe vai confirmar em breve. At\u00e9 l\u00e1! ${E.green}`
   );
 }
 
@@ -54,28 +69,26 @@ export function buildAcceptMessage(params: {
   price: string;
 }): string {
   return (
-    `Olá ${params.firstName}! ✅ Seu agendamento no Atrevida Studio C&R foi confirmado! Estamos te esperando 🌿💚\n\n` +
-    `Detalhes:\n` +
-    `✂️ Serviço: ${params.serviceName}\n` +
-    `👩 Profissional: ${params.professionalName}\n` +
-    `📅 Data: ${params.fullDate}\n` +
-    `🕐 Horário: ${params.time}\n` +
-    `💰 Valor: ${params.price}\n\n` +
-    `Até breve! 😊`
+    `Ol\u00e1 ${params.firstName}! ${E.check} Seu agendamento no Atrevida Studio C&R foi confirmado! ` +
+    `Estamos te esperando ${E.leaf} Detalhes: ` +
+    `${E.scissors} Servi\u00e7o: ${params.serviceName} \u2022 ` +
+    `${E.woman} Profissional: ${params.professionalName} \u2022 ` +
+    `${E.calendar} Data: ${params.fullDate} \u2022 ` +
+    `${E.clock} Hor\u00e1rio: ${params.time} \u2022 ` +
+    `${E.money} Valor: R$ ${params.price}. ` +
+    `At\u00e9 breve! ${E.green}`
   );
 }
 
 // Build the refusal WhatsApp message (fires when admin clicks Recusar)
-// Includes the booking URL so client can rebook
 export function buildRefuseMessage(params: {
   firstName: string;
   bookingUrl: string;
 }): string {
   return (
-    `Olá ${params.firstName}! Infelizmente o horário que você selecionou no Atrevida Studio C&R não está mais disponível 😔\n\n` +
-    `Por favor, acesse novamente o nosso link de agendamento e escolha um novo horário:\n` +
-    `👉 ${params.bookingUrl}\n\n` +
-    `Pedimos desculpas pelo inconveniente! 💚`
+    `Ol\u00e1 ${params.firstName}! Infelizmente o hor\u00e1rio que voc\u00ea selecionou no Atrevida Studio C&R n\u00e3o est\u00e1 mais dispon\u00edvel ${E.sad} ` +
+    `Por favor, acesse novamente o nosso link de agendamento e escolha um novo hor\u00e1rio: ${params.bookingUrl}. ` +
+    `Pedimos desculpas pelo inconveniente! ${E.green}`
   );
 }
 
@@ -86,7 +99,11 @@ export function buildChatMessage(params: {
   fullDate: string;
   time: string;
 }): string {
-  return `Olá ${params.firstName}! 💚 Vi seu agendamento para ${params.serviceName} no dia ${params.fullDate} às ${params.time} aqui no Atrevida Studio C&R. Gostaria de conversar sobre alguns detalhes 😊`;
+  return (
+    `Ol\u00e1 ${params.firstName}! ${E.wave} Vi seu agendamento para ${params.serviceName} ` +
+    `no dia ${params.fullDate} \u00e0s ${params.time} aqui no Atrevida Studio C&R. ` +
+    `Gostaria de conversar sobre alguns detalhes ${E.smile}`
+  );
 }
 
 // Build the 12-hour reminder WhatsApp message (fires from Enviar Lembrete button)
@@ -98,12 +115,11 @@ export function buildReminderMessage(params: {
   time: string;
 }): string {
   return (
-    `Olá ${params.firstName}! 👋 Passando para lembrar do seu agendamento amanhã no Atrevida Studio C&R 💚\n\n` +
-    `✂️ Serviço: ${params.serviceName}\n` +
-    `👩 Profissional: ${params.professionalName}\n` +
-    `📅 Data: ${params.fullDate}\n` +
-    `🕐 Horário: ${params.time}\n\n` +
-    `Até amanhã! 🌿`
+    `Ol\u00e1 ${params.firstName}! ${E.wave} Passando para lembrar do seu agendamento amanh\u00e3 no Atrevida Studio C&R ${E.green} ` +
+    `Servi\u00e7o: ${params.serviceName} \u2022 ` +
+    `Profissional: ${params.professionalName} \u2022 ` +
+    `Hor\u00e1rio: ${params.time}. ` +
+    `Qualquer d\u00favida \u00e9 s\u00f3 chamar. Te esperamos! ${E.smile}`
   );
 }
 
@@ -112,5 +128,9 @@ export function buildClientContactMessage(params: {
   firstName: string;
   serviceName: string;
 }): string {
-  return `Olá ${params.firstName}! Tudo bem? 💚 Aqui é o Atrevida Studio C&R. Gostaríamos de te convidar para agendar seu próximo ${params.serviceName}. Estamos com horários disponíveis e será um prazer te atender novamente! 😊`;
+  return (
+    `Ol\u00e1 ${params.firstName}! Tudo bem? ${E.green} Aqui \u00e9 o Atrevida Studio C&R. ` +
+    `Gostar\u00edamos de te convidar para agendar seu pr\u00f3ximo ${params.serviceName}. ` +
+    `Estamos com hor\u00e1rios dispon\u00edveis e ser\u00e1 um prazer te atender novamente! ${E.smile}`
+  );
 }

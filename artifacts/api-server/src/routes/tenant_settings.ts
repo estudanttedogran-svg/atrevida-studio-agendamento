@@ -33,16 +33,18 @@ router.get("/tenant-settings", requireAuth, async (req, res) => {
 router.put("/tenant-settings", requireAuth, async (req, res) => {
   const { tenantId } = req as AuthRequest;
 
-  const { intervalMinutesDefault, maxBookingDaysAhead, autoConfirm } = req.body as {
+  const { intervalMinutesDefault, maxBookingDaysAhead, autoConfirm, timezone } = req.body as {
     intervalMinutesDefault?: number;
     maxBookingDaysAhead?: number;
     autoConfirm?: boolean;
+    timezone?: string;
   };
 
   const patch: Record<string, unknown> = { updatedAt: new Date() };
   if (intervalMinutesDefault !== undefined) patch.intervalMinutesDefault = intervalMinutesDefault;
   if (maxBookingDaysAhead !== undefined) patch.maxBookingDaysAhead = maxBookingDaysAhead;
   if (autoConfirm !== undefined) patch.autoConfirm = autoConfirm;
+  if (timezone !== undefined) patch.timezone = timezone;
 
   // Upsert: update if exists, insert if not
   const existing = await db

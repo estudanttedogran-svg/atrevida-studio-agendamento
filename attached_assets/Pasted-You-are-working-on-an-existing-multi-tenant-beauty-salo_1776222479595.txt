@@ -1,0 +1,31 @@
+You are working on an existing multi-tenant beauty salon scheduling system for Atrevida Studio C&R. Apply only the specific fixes listed below. Do not rebuild anything.
+FIX 1 — DELETE BUG (CRITICAL)
+The delete functionality is broken for seeded/pre-existing records. When clicking delete on any professional, service, or client that was created during the initial database seed, nothing happens. The delete button works only for records created after the system was built. Fix the delete handlers so that ALL records regardless of how they were created can be deleted from both the UI and the database. This applies to professionals, services, and clients pages.
+FIX 2 — NOTIFICATIONS SORT ORDER
+Fix the sort order in the notifications panel. In the "Pendentes" tab: show oldest pending appointments at the top, newest at the bottom (ascending by created_at — first come first served). In the "Todas" tab: show most recent notifications at the top, oldest at the bottom (descending by created_at). Currently both tabs have incorrect ordering.
+FIX 3 — EMOJI CHARACTERS IN WHATSAPP MESSAGES
+All WhatsApp message templates throughout the system are rendering emojis as question mark symbols. Fix the encoding so emojis display correctly. The messages that need fixing are the booking received confirmation, the appointment accepted message, the appointment refused message, the conversation starter message, and the 12-hour reminder message. Use the following corrected message templates exactly:
+Booking received: "Olá [firstName]! 😊 Recebemos o seu agendamento no Atrevida Studio C&R. Aqui estão os detalhes: ✂️ Serviço: [service] • 👩 Profissional: [professional] • 📅 Data: [date] • 🕐 Horário: [time] • 💰 Valor: R$ [price]. Nossa equipe vai confirmar em breve. Até lá! 💚"
+Appointment accepted: "Olá [firstName]! ✅ Seu agendamento no Atrevida Studio C&R foi confirmado! Estamos te esperando 🌿 Detalhes: ✂️ Serviço: [service] • 👩 Profissional: [professional] • 📅 Data: [date] • 🕐 Horário: [time] • 💰 Valor: R$ [price]. Até breve! 💚"
+Appointment refused: "Olá [firstName]! Infelizmente o horário que você selecionou no Atrevida Studio C&R não está mais disponível 😔 Por favor, acesse novamente o nosso link de agendamento e escolha um novo horário: [bookingUrl]. Pedimos desculpas pelo inconveniente! 💚"
+Conversation starter: "Olá [firstName]! 👋 Vi seu agendamento para [service] no dia [date] às [time] aqui no Atrevida Studio C&R. Gostaria de conversar sobre alguns detalhes 😊"
+12-hour reminder: "Olá [firstName]! 👋 Passando para lembrar do seu agendamento amanhã no Atrevida Studio C&R 💚 Serviço: [service] • Profissional: [professional] • Horário: [time]. Qualquer dúvida é só chamar. Te esperamos! 😊"
+FIX 4 — PERSONALIZATION WHATSAPP NUMBER
+In the Configurações page, the "Solicitar Personalização" button currently opens WhatsApp with the wrong phone number. Change the hardcoded phone number to 556199864-9369 — the correct number is 5561998649369. Update this value in the configurations component.
+FIX 5 — TIMEZONE SETTING
+Add a timezone selector in the Configurações page under a label "Fuso Horário do Salão" with options: UTC-2, UTC-3 (default), UTC-4, UTC-5. Save the selected value to the tenant_settings table in Supabase as a timezone field (text, default 'UTC-3'). The public booking page must use this timezone setting when determining which time slots are in the past — slots that have already passed according to the configured timezone must not be shown to clients. This ensures clients in Florianópolis (UTC-3) or any other Brazilian timezone see accurate available times.
+FIX 6 — PUBLIC BOOKING PAGE (book/atrevida-studio)
+The public booking page at /book/atrevida-studio requires multiple fixes. Access it at the following URL to understand its current state: https://6db04ca1-5210-40ef-830f-b6ab593e25f1-00-3aqxixgotb2wu.kirk.replit.dev/book/atrevida-studio
+Apply all of the following fixes to this page:
+Fix invisible input text — text typed into name, phone, and email fields is not visible. Ensure input text is dark and clearly readable against the white/light background.
+Expand the calendar — the current calendar is too small with unreadable day abbreviations all merged together. Replace it with a full-width calendar grid where day headers (Dom, Seg, Ter, Qua, Qui, Sex, Sáb) are clearly separated and readable, and all date numbers have strong contrast.
+Remove the hardcoded message "Domingos não estão disponíveis" — Sunday availability must be determined by professionals' actual working day configuration, not hardcoded.
+When no time slots are available for a selected date, show a friendly message in Brazilian Portuguese with a winking emoji, for example: "Não há horários disponíveis para este dia 😉 Por favor, escolha outra data."
+Add a manual time input field alongside the pre-defined time slot buttons so clients can type a specific time if their preferred time is not in the grid.
+Reorder the booking steps as follows: Step 1 remains client data. Step 2 remains service selection. Step 3 becomes professional selection — show available professionals as cards with their photo or initials, name, specialty tags, and their available time slots for today shown directly on their card. Step 4 becomes date selection only if the client wants to book for a different day — show a "Escolher outro dia" option that reveals the calendar. Step 5 becomes booking summary. Update the step indicator labels and numbers accordingly.
+After the client clicks "Confirmar Agendamento", open the WhatsApp booking confirmation in a new background tab without redirecting the client away from the success screen. The client must see the success screen immediately after clicking confirm.
+Fix emoji rendering in the booking confirmation WhatsApp message — currently showing question marks instead of emojis.
+Add a dark/light mode toggle button to the public booking page header.
+Strengthen text contrast throughout the booking page — darken all body text to minimum #2C2C2C and increase font weight to medium (500) for small labels and descriptions to improve readability, especially for older users.
+IMPORTANT
+All user-facing text must remain in Brazilian Portuguese. All code, variables, and comments must be in English. Every database query must filter by tenant_id. Do not modify anything not listed above.

@@ -1,4 +1,4 @@
-import { pgTable, uuid, integer, boolean, timestamp, index, unique } from "drizzle-orm/pg-core";
+import { pgTable, uuid, integer, boolean, timestamp, text, index, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { tenantsTable } from "./tenants";
@@ -11,6 +11,7 @@ export const tenantSettingsTable = pgTable(
     intervalMinutesDefault: integer("interval_minutes_default").notNull().default(10),
     maxBookingDaysAhead: integer("max_booking_days_ahead").notNull().default(30),
     autoConfirm: boolean("auto_confirm").notNull().default(false),
+    timezone: text("timezone").notNull().default("UTC-3"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },

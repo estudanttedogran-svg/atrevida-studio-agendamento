@@ -10,8 +10,8 @@ export const slotReservationsTable = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     tenantId: uuid("tenant_id").notNull().references(() => tenantsTable.id),
-    professionalId: uuid("professional_id").notNull().references(() => professionalsTable.id),
-    serviceId: uuid("service_id").notNull().references(() => servicesTable.id),
+    professionalId: uuid("professional_id").notNull().references(() => professionalsTable.id, { onDelete: "cascade" }),
+    serviceId: uuid("service_id").notNull().references(() => servicesTable.id, { onDelete: "cascade" }),
     date: date("date").notNull(),
     startTime: text("start_time").notNull(),
     expiresAt: timestamp("expires_at").notNull(),

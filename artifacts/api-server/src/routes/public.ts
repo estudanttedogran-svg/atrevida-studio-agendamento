@@ -64,6 +64,7 @@ router.get("/public/booking/:slug", async (req, res) => {
       slug: tenant.slug,
       active: tenant.active,
       maxBookingDaysAhead: settings.maxBookingDaysAhead,
+      timezone: settings.timezone ?? "UTC-3",
     },
     services: services.map((s) => ({
       ...s,
@@ -92,20 +93,27 @@ router.get("/public/booking/:slug/slots", async (req, res) => {
     return;
   }
 
-  const { serviceId, date } = req.query as { serviceId?: string; date?: string };
+  const { serviceId, date, professionalId } = req.query as {
+    serviceId?: string;
+    date?: string;
+    professionalId?: string;
+  };
   if (!serviceId || !date) {
     res.status(400).json({ error: "serviceId and date are required" });
     return;
   }
 
-  // Get professionals linked to the service
+  // Get professionals linked to the service (optionally filter by professionalId)
   const links = await db
     .select({ professionalId: serviceProfessionalsTable.professionalId })
     .from(serviceProfessionalsTable)
     .where(
       and(
         eq(serviceProfessionalsTable.tenantId, tenant.id),
-        eq(serviceProfessionalsTable.serviceId, serviceId)
+        eq(serviceProfessionalsTable.serviceId, serviceId),
+        professionalId
+          ? eq(serviceProfessionalsTable.professionalId, professionalId)
+          : undefined
       )
     );
 

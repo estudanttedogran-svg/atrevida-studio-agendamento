@@ -7,7 +7,7 @@ import {
   servicesTable,
   remindersTable,
 } from "@workspace/db";
-import { eq, and, gte, lte } from "drizzle-orm";
+import { eq, and, gte, lte, asc, desc } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 import { CreateAppointmentBody, UpdateAppointmentBody, ListAppointmentsQueryParams } from "@workspace/api-zod";
 
@@ -140,7 +140,11 @@ router.get("/appointments", requireAuth, async (req: AuthRequest, res) => {
     .leftJoin(professionalsTable, eq(appointmentsTable.professionalId, professionalsTable.id))
     .leftJoin(servicesTable, eq(appointmentsTable.serviceId, servicesTable.id))
     .where(and(...conditions))
-    .orderBy(appointmentsTable.scheduledAt);
+    .orderBy(
+      params.status === "pending"
+        ? asc(appointmentsTable.createdAt)
+        : asc(appointmentsTable.scheduledAt)
+    );
 
   res.json(appointments.map(formatAppointment));
 });

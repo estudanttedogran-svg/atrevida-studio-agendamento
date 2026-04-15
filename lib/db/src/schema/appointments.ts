@@ -13,9 +13,9 @@ export const appointmentsTable = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     tenantId: uuid("tenant_id").notNull().references(() => tenantsTable.id),
-    clientId: uuid("client_id").notNull().references(() => clientsTable.id),
-    professionalId: uuid("professional_id").notNull().references(() => professionalsTable.id),
-    serviceId: uuid("service_id").notNull().references(() => servicesTable.id),
+    clientId: uuid("client_id").notNull().references(() => clientsTable.id, { onDelete: "cascade" }),
+    professionalId: uuid("professional_id").notNull().references(() => professionalsTable.id, { onDelete: "cascade" }),
+    serviceId: uuid("service_id").notNull().references(() => servicesTable.id, { onDelete: "cascade" }),
     scheduledAt: timestamp("scheduled_at").notNull(),
     durationMinutes: integer("duration_minutes").notNull(),
     status: appointmentStatusEnum("status").notNull().default("pending"),

@@ -31,7 +31,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 // Personalization contact number (update this to your own WhatsApp number)
-const PERSONALIZATION_WHATSAPP = "5548991855348";
+const PERSONALIZATION_WHATSAPP = "5561998649369";
 
 interface TenantSettings {
   id: string;
@@ -39,6 +39,7 @@ interface TenantSettings {
   intervalMinutesDefault: number;
   maxBookingDaysAhead: number;
   autoConfirm: boolean;
+  timezone: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -80,6 +81,7 @@ export default function Settings() {
   const [intervalMinutes, setIntervalMinutes] = useState(10);
   const [maxDaysAhead, setMaxDaysAhead] = useState(30);
   const [autoConfirm, setAutoConfirm] = useState(false);
+  const [timezone, setTimezone] = useState("UTC-3");
 
   // UI states
   const [urlCopied, setUrlCopied] = useState(false);
@@ -100,6 +102,7 @@ export default function Settings() {
       setIntervalMinutes(data.intervalMinutesDefault);
       setMaxDaysAhead(data.maxBookingDaysAhead);
       setAutoConfirm(data.autoConfirm);
+      setTimezone(data.timezone ?? "UTC-3");
     } catch {
       toast({ title: "Erro ao carregar preferências.", variant: "destructive" });
     } finally {
@@ -132,6 +135,7 @@ export default function Settings() {
           intervalMinutesDefault: intervalMinutes,
           maxBookingDaysAhead: maxDaysAhead,
           autoConfirm,
+          timezone,
         }),
       });
       setSettings(updated);
@@ -357,6 +361,27 @@ export default function Settings() {
                   onCheckedChange={setAutoConfirm}
                   className="data-[state=checked]:bg-[#2D5A3D]"
                 />
+              </div>
+
+              {/* Timezone selector */}
+              <div className="space-y-2">
+                <Label htmlFor="timezone" className="text-sm font-medium">
+                  Fuso Horário do Salão
+                </Label>
+                <select
+                  id="timezone"
+                  value={timezone}
+                  onChange={(e) => setTimezone(e.target.value)}
+                  className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-[#2D5A3D]/30"
+                >
+                  <option value="UTC-2">UTC-2 (Fernando de Noronha)</option>
+                  <option value="UTC-3">UTC-3 (Brasília — padrão)</option>
+                  <option value="UTC-4">UTC-4 (Manaus / Cuiabá)</option>
+                  <option value="UTC-5">UTC-5 (Acre / Rio Branco)</option>
+                </select>
+                <p className="text-xs text-muted-foreground">
+                  Horários já passados serão ocultados no agendamento público conforme este fuso.
+                </p>
               </div>
 
               <div className="flex justify-end">
